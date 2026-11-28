@@ -343,8 +343,9 @@ final class TransactionalEventDispatcherTest extends TestCase
             $this->messageWithValues(['tags' => [(object) []]]);
             self::fail('A value that cannot survive the round trip must refuse.');
         } catch (InvalidArgumentException $invalidArgumentException) {
-            self::assertStringContainsString(
-                'stdClass at tags[0]',
+            self::assertSame(
+                'An outbox row carries values that cannot survive the'
+                . ' serialized spelling: stdClass at tags[0].',
                 $invalidArgumentException->getMessage(),
             );
         }

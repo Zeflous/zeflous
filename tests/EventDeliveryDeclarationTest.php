@@ -369,6 +369,15 @@ final class EventDeliveryDeclarationTest extends TestCase
         self::assertSame(450, $declaration->claimTimeout);
     }
 
+    public function testAOneSecondClaimTimeoutIsTheBoundaryTheSeamAdmits(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => ['deferred' => ['claim_timeout' => 1]],
+        ]));
+
+        self::assertSame(1, $declaration->claimTimeout);
+    }
+
     public function testAWrongTypedClaimTimeoutRefuses(): void
     {
         try {
