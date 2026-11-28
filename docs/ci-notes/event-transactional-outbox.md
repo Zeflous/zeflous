@@ -275,3 +275,16 @@ The first CI round's findings, each answered at its own seam.
   `pdoConnection` visibility pinned by the wiring tests the named
   connection rides. Each kill verified under its manually applied
   mutation, the mutation-ledger doctrine the #644 round spelled.
+
+The SECOND CI mutation round answered its own three findings the same way
+(the eight escapes were attribution-woke: their lines were unattributed in
+the first round, so the covered-MSI arithmetic never asked them until the
+first settle's covers lists completed): the wiring visibility pinned by the
+storage wiring battery's own covers list (the database word's tests riding
+the named-connection chain into `DatabaseWiring` itself, so a protected
+`pdoConnection` fatals where the chain crosses the class boundary); the
+outbox row's JSON-survival refusal pinned whole (the six concat mutants the
+spelling line mints all die on the full sentence); and the claim-timeout
+boundary pinned (one second is the shortest legal posture, the
+zero-refusal's own lower wall). Each verified under its manually applied
+mutation.
