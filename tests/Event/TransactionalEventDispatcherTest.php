@@ -7,11 +7,17 @@ namespace Zef\Test\Event;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Zef\Framework\Event\DeliveryEntryId;
+use Zef\Framework\Event\DeliveryEnvelope;
+use Zef\Framework\Event\DurableEventDispatcher;
+use Zef\Framework\Event\DurableEventListener;
 use Zef\Framework\Event\EventDispatcher;
 use Zef\Framework\Event\EventName;
 use Zef\Framework\Event\EventShape;
+use Zef\Framework\Event\HexIdentityGrammar;
 use Zef\Framework\Event\ListenerPriority;
 use Zef\Framework\Event\OutboxMessage;
+use Zef\Framework\Event\OutboxMessageId;
 use Zef\Framework\Event\OutboxRelayOutcome;
 use Zef\Framework\Event\RetryPolicy;
 use Zef\Framework\Event\TransactionalEventDispatcher;
@@ -30,6 +36,10 @@ use Zef\Framework\Event\TransactionalEventDispatcher;
  */
 #[CoversClass(TransactionalEventDispatcher::class)]
 #[CoversClass(EventDispatcher::class)]
+#[CoversClass(HexIdentityGrammar::class)]
+#[CoversClass(OutboxMessage::class)]
+#[CoversClass(OutboxMessageId::class)]
+#[CoversClass(OutboxRelayOutcome::class)]
 final class TransactionalEventDispatcherTest extends TestCase
 {
     public function testADeferredEventAppendsOneOutboxRow(): void
@@ -239,8 +249,8 @@ final class TransactionalEventDispatcherTest extends TestCase
             [$durableRecordingListener],
         )[2];
 
-        $inMemoryDeliveryStore->save(new \Zef\Framework\Event\DeliveryEnvelope(
-            new \Zef\Framework\Event\DeliveryEntryId(str_repeat('a', 32)),
+        $inMemoryDeliveryStore->save(new DeliveryEnvelope(
+            new DeliveryEntryId(str_repeat('a', 32)),
             new EventName('order.paid'),
             ['amount' => 99],
             $durableRecordingListener->listenerIdentity(),
@@ -258,6 +268,31 @@ final class TransactionalEventDispatcherTest extends TestCase
         }
 
         self::assertSame(1, $inMemoryOutboxStore->pendingCount());
+    }
+
+    public function testTwoRowsSkippingQuarantinedListenersCountTwo(): void
+    {
+        $inMemoryOutboxStore = new InMemoryOutboxStore();
+        $inMemoryDeliveryStore = new InMemoryDeliveryStore();
+        $durableRecordingListener = new DurableRecordingListener(new EventLog(), 'audit', 'app.orders.audit');
+        [$eventDispatcher, $durableEventDispatcher] = $this->durable(
+            $inMemoryDeliveryStore,
+            [$durableRecordingListener],
+        );
+        $transactional = $eventDispatcher->transactionalDelivery($inMemoryOutboxStore, $durableEventDispatcher);
+
+        $durableEventDispatcher->defer(new EventName('order.paid'), ['amount' => 1]);
+        $inMemoryDeliveryStore->quarantineListener($durableRecordingListener->listenerIdentity(), 0);
+
+        $transactional->defer(new EventName('order.paid'), ['amount' => 12], 100);
+        $transactional->defer(new EventName('order.paid'), ['amount' => 30], 101);
+
+        $outboxRelayOutcome = $transactional->relay(8);
+
+        self::assertSame(2, $outboxRelayOutcome->relayed());
+        self::assertSame(0, $outboxRelayOutcome->admitted());
+        self::assertSame(2, $outboxRelayOutcome->skippedQuarantined());
+        self::assertSame(0, $inMemoryOutboxStore->pendingCount());
     }
 
     public function testARelayBelowOneRowRefuses(): void
@@ -287,7 +322,7 @@ final class TransactionalEventDispatcherTest extends TestCase
     public function testTheMessageIdentityGrammarRefusesItsOwnOffenses(): void
     {
         try {
-            new \Zef\Framework\Event\OutboxMessageId('not-hex');
+            new OutboxMessageId('not-hex');
             self::fail('A non-hex spelling must refuse.');
         } catch (InvalidArgumentException $invalidArgumentException) {
             self::assertSame(
@@ -299,7 +334,7 @@ final class TransactionalEventDispatcherTest extends TestCase
 
     public function testTheMintedIdentitySpellsThirtyTwoHexCharacters(): void
     {
-        self::assertSame(1, preg_match('/^[0-9a-f]{32}$/D', \Zef\Framework\Event\OutboxMessageId::mint()->spelling()));
+        self::assertSame(1, preg_match('/^[0-9a-f]{32}$/D', OutboxMessageId::mint()->spelling()));
     }
 
     public function testTheMessageConstructionWalksTheValuesForSurvival(): void
@@ -324,7 +359,7 @@ final class TransactionalEventDispatcherTest extends TestCase
     private function messageWithValues(array $values): OutboxMessage
     {
         return new OutboxMessage(
-            \Zef\Framework\Event\OutboxMessageId::mint(),
+            OutboxMessageId::mint(),
             new EventName('order.paid'),
             $values,
             100,
@@ -335,7 +370,7 @@ final class TransactionalEventDispatcherTest extends TestCase
      * Composes the transactional facade over an empty durable pool,
      * the shape the append-and-relay-without-listeners answers pin.
      *
-     * @param list<\Zef\Framework\Event\DurableEventListener> $listeners
+     * @param list<DurableEventListener> $listeners
      */
     private function transactional(
         InMemoryOutboxStore $inMemoryOutboxStore,
@@ -353,9 +388,9 @@ final class TransactionalEventDispatcherTest extends TestCase
      * pair, with the delivery store the relay feeds spelled
      * separately when the test observes it.
      *
-     * @param list<\Zef\Framework\Event\DurableEventListener> $listeners
+     * @param list<DurableEventListener> $listeners
      *
-     * @return array{EventDispatcher, \Zef\Framework\Event\DurableEventDispatcher, TransactionalEventDispatcher}
+     * @return array{EventDispatcher, DurableEventDispatcher, TransactionalEventDispatcher}
      */
     private function transactionalWithDispatcher(
         InMemoryOutboxStore $inMemoryOutboxStore,
@@ -377,9 +412,9 @@ final class TransactionalEventDispatcherTest extends TestCase
     /**
      * Composes the durable facade the relay feeds.
      *
-     * @param list<\Zef\Framework\Event\DurableEventListener> $listeners
+     * @param list<DurableEventListener> $listeners
      *
-     * @return array{EventDispatcher, \Zef\Framework\Event\DurableEventDispatcher}
+     * @return array{EventDispatcher, DurableEventDispatcher}
      */
     private function durable(
         InMemoryDeliveryStore $inMemoryDeliveryStore,

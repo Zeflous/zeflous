@@ -41,7 +41,8 @@ to green (the sandbox carries no pcov).
 
 | Unit | Question it owns |
 |---|---|
-| `OutboxMessageId` | the outbox row's own identity: thirty-two lowercase hex, minted fresh per transactional defer, the `D`-anchored grammar (#786) |
+| `OutboxMessageId` | the outbox row's own identity: thirty-two lowercase hex, minted fresh per transactional defer, the `D`-anchored grammar (#786) over the family's shared `HexIdentityGrammar` fold |
+| `HexIdentityGrammar` | the hex-identity grammar the family's mints share: the `D`-anchored pattern and the 128-bit mint spelled once, the identity its consumers name in its own voice (the CI settle's fold, KDD-TO10) |
 | `OutboxMessage` | the row's own record: the identity, the event's name, the JSON-survival-walked values, the appended-at moment — construction the append's own refusal point |
 | `OutboxStore` | the port: the append that rides the caller's own scope, the relay that answers one unit, the count the capacity arithmetic reads |
 | `OutboxRelayOutcome` | one relay pass's own report: the rows relayed, the entries admitted, the listeners the quarantine skipped |
@@ -49,7 +50,7 @@ to green (the sandbox carries no pcov).
 | `PdoOutboxTables` | the one table one prefix hangs, the name validated by the family's own identifier grammar |
 | `PdoOutboxDialect` | the spellings the three drivers answer differently: the outbox DDL (MySQL's inline index), the index statement |
 | `PdoOutboxSchema` | the layout posture: the table and its read-order index ensured before the first verb runs, idempotently, the honest halt on refusal |
-| `PdoOutboxBoundary` | the port's family at the one seam every fold rides: the engine's typed refusals become the port's declared refusals, the original chained |
+| `PdoPortBoundary` | the port stores' shared boundary: the engine's typed refusals become the port's declared refusals at the one seam every fold rides, the original chained, voiced in the asking store's own refusal prefix (KDD-TO10) |
 | `PdoOutboxEntries` | the outbox row's own write and removal verbs: the one-statement batch write, the idempotent batch removal |
 | `PdoOutboxAdmission` | the batch's admission: the capacity count, the refusal whole with the counts spelled, the write that rides the caller's scope |
 | `PdoOutboxPending` | the raw pending rows in the read order — appended-at then row identity, the DU9 doctrine the index carries for free |
@@ -146,8 +147,10 @@ still spelled once.
 
 ## KDD-TO6 — The port's family is the adapter's own boundary, and the store's own refusals stay native
 
-The connection every fold rides passes through `PdoOutboxBoundary` first, so
-every engine refusal arrives as the port's declared
+The connection every fold rides passes through `PdoPortBoundary` first (the
+shared boundary fold, voiced in the outbox store's own refusal prefix -- the
+CI settle's shared seam, KDD-TO10), so every engine refusal arrives as the
+port's declared
 `InvalidArgumentException` with the original chained, on every verb of the
 connection contract alike — the KDD-DP5 division carried verbatim: the
 engine's refusals translated once at the one seam, the adapter's own
@@ -227,3 +230,48 @@ Redis answer's class carries.
   bullet, carried verbatim): the host owns time and therefore owns the
   schedule — the relay's own schedule is the relay worker loop slice's own
   question, never this lane's.
+
+## KDD-TO10 — The CI settle: the shared seams the gates demanded, the attribution the round taught
+
+The first CI round's findings, each answered at its own seam.
+
+- **The shared boundary** — SonarCloud's new-code duplication condition
+  refused the pair `PdoOutboxBoundary`/`PdoDeliveryBoundary` (96 identical
+  lines: the same translation spelled twice, the density 3.9% over the 2%
+  gate). The two classes became ONE fold, `PdoPortBoundary`, parameterised
+  by the asking store's own refusal prefix ('The outbox store refused: ',
+  'The delivery store refused: ') — the one word that differs, spelled at
+  the composition each store's own folds ride, so every store's callers
+  read the refusal in the store's own voice while the translation itself
+  stays spelled once. The messages stay byte-identical; the #936 record's
+  unit row follows the same seam.
+- **The shared grammar** — the same density condition refused the identity
+  pair (`OutboxMessageId`/`DeliveryEntryId`, 43 lines of the same 32-hex
+  grammar). `HexIdentityGrammar` is the one fold both identities spell
+  their grammar over — the pattern and the mint live once, each identity
+  names itself in its own refusal (the vocabulary each class's own, the
+  grammar the family's). The #786 anchor lesson the sweep taught both
+  classes is now spelled once, where neither copy can drift from the other.
+- **The covers-attribution completion** — the round's SonarCloud condition
+  (new-code coverage 82.8% under the 95% gate) was mostly the KDD-DU13
+  lesson wearing the same clothes: `OutboxRelayOutcome`,
+  `DatabaseConnectionWiring` and `EventDeliveryClaimTimeout` were exercised
+  by tests whose covers lists did not name them, so the clover report
+  answered zero — the attribution completed (`OutboxMessage` and
+  `OutboxMessageId` through the transactional battery alike).
+- **The 23 escaped mutants, each killed by its named pin** — the boundaries
+  the `<=` variants would cross (capacity one, limit one, the epoch
+  appended-at moment zero); the decode's depth ceiling pinned both sides
+  (the 511-nested payload that must decode, the 512-nested that must
+  refuse -- N nested objects consume N + 1 decode levels); the float's
+  zero fraction surviving the encode round trip (`2.0` never collapsing to
+  `2`, the `|`-to-`&` flag mutant dying on it); every translated refusal's
+  code pinned at zero and its message pinned whole (the composed-table-name
+  refusal's full sentence, the decode refusal naming its engine reason);
+  the relay fold's own limit refusal distinguished from the pending fold's
+  identical message by a connection whose every verb refuses (the limit
+  refusal answers BEFORE the engine is touched); the empty removal's own
+  refusal; the quarantine skip aggregated across two relayed rows; and the
+  `pdoConnection` visibility pinned by the wiring tests the named
+  connection rides. Each kill verified under its manually applied
+  mutation, the mutation-ledger doctrine the #644 round spelled.

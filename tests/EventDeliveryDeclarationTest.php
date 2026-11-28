@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Zef\Framework\Config\Config;
 use Zef\Framework\Config\ConfigException;
 use Zef\Framework\EventDeliveryCapacity;
+use Zef\Framework\EventDeliveryClaimTimeout;
 use Zef\Framework\EventDeliveryDeclaration;
 use Zef\Framework\EventDeliveryKnobs;
 use Zef\Framework\EventDeliveryStores;
@@ -39,6 +40,7 @@ use Zef\Framework\FrameworkDefaults;
  */
 #[CoversClass(EventDeliveryDeclaration::class)]
 #[CoversClass(EventDeliveryCapacity::class)]
+#[CoversClass(EventDeliveryClaimTimeout::class)]
 #[CoversClass(EventDeliveryKnobs::class)]
 #[CoversClass(EventDeliveryStores::class)]
 #[CoversClass(EventFamilies::class)]

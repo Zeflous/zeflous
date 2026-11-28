@@ -10,7 +10,10 @@ use Random\RandomException;
 /**
  * The durable entry's own identity: thirty-two lowercase
  * hexadecimal characters, minted from the engine's random source
- * the moment a durable admission or a retry spells a new entry.
+ * the moment a durable admission or a retry spells a new entry --
+ * the grammar the family's identities share spelled through the
+ * one fold ({@see HexIdentityGrammar}, the `D`-anchored refusal
+ * #786 taught, the same fold the outbox row's own identity rides).
  * The in-process arm never needs an entry identity -- the object
  * IS the entry -- but a durable spelling must name the thing it
  * carries, because a file name, a dead record and a settle call
@@ -26,30 +29,15 @@ use Random\RandomException;
  */
 final readonly class DeliveryEntryId
 {
-    private const int HEX_LENGTH = 32;
-
     private string $id;
 
     /**
      * @throws InvalidArgumentException when the spelling is not
      *                                  thirty-two lowercase hexadecimal characters
-     *
-     * The anchor carries the `D` modifier (#786): PCRE's bare `$`
-     * also matches immediately before a final newline, so an id
-     * spelled `32-hex\n` was grammar-legal while the canonical
-     * spelling silently carried a control byte -- the same anchor
-     * lesson the event name grammar learned
      */
     public function __construct(string $id)
     {
-        if (preg_match('/^[0-9a-f]{' . self::HEX_LENGTH . '}$/D', $id) !== 1) {
-            throw new InvalidArgumentException(
-                'A delivery entry id must be exactly ' . self::HEX_LENGTH
-                . " lowercase hexadecimal characters, got '" . $id . "'.",
-            );
-        }
-
-        $this->id = $id;
+        $this->id = HexIdentityGrammar::assert($id, 'A delivery entry id');
     }
 
     /**
@@ -62,7 +50,7 @@ final readonly class DeliveryEntryId
      */
     public static function mint(): self
     {
-        return new self(bin2hex(random_bytes(16)));
+        return new self(HexIdentityGrammar::mint());
     }
 
     /**

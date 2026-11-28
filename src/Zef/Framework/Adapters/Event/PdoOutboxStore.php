@@ -17,7 +17,8 @@ use Zef\Framework\Event\OutboxStore;
  * arm's store spelled first, the same engine composed for the
  * write side the transactional lane owns. The connection every
  * fold rides passes through the port boundary fold first
- * ({@see PdoOutboxBoundary}), so the engine's own typed refusals
+ * ({@see PdoPortBoundary}, voiced in this store's own refusal
+ * prefix), so the engine's own typed refusals
  * arrive as the port's declared family on every verb alike; the
  * row rides whatever transaction the caller's scope carries over
  * that connection, because the append NEVER opens a scope of its
@@ -72,24 +73,24 @@ final readonly class PdoOutboxStore implements OutboxStore
         int $capacity,
         string $prefix,
     ) {
-        $pdoOutboxBoundary = new PdoOutboxBoundary($connection);
+        $pdoPortBoundary = new PdoPortBoundary($connection, 'The outbox store refused: ');
         $pdoOutboxTables = new PdoOutboxTables($prefix);
-        $pdoOutboxDialect = new PdoOutboxDialect($pdoOutboxBoundary->driver());
-        $this->pdoOutboxEntries = new PdoOutboxEntries($pdoOutboxBoundary, $pdoOutboxTables);
+        $pdoOutboxDialect = new PdoOutboxDialect($pdoPortBoundary->driver());
+        $this->pdoOutboxEntries = new PdoOutboxEntries($pdoPortBoundary, $pdoOutboxTables);
         $this->pdoOutboxAdmission = new PdoOutboxAdmission(
-            $pdoOutboxBoundary,
+            $pdoPortBoundary,
             $pdoOutboxTables,
             $this->pdoOutboxEntries,
             $capacity,
         );
         $this->pdoOutboxRelay = new PdoOutboxRelay(
-            $pdoOutboxBoundary,
-            new PdoOutboxPending($pdoOutboxBoundary, $pdoOutboxTables),
+            $pdoPortBoundary,
+            new PdoOutboxPending($pdoPortBoundary, $pdoOutboxTables),
             new PdoOutboxRecords(new PdoOutboxPayload()),
             $this->pdoOutboxEntries,
         );
         new PdoOutboxSchema(
-            $pdoOutboxBoundary,
+            $pdoPortBoundary,
             $pdoOutboxDialect,
             $pdoOutboxTables,
         )->ensure();

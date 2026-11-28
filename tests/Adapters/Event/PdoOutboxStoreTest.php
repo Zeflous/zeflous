@@ -14,7 +14,6 @@ use Zef\Framework\Adapters\Database\ConnectionConfig;
 use Zef\Framework\Adapters\Database\PdoConnection;
 use Zef\Framework\Adapters\Event\PdoDeliveryStore;
 use Zef\Framework\Adapters\Event\PdoOutboxAdmission;
-use Zef\Framework\Adapters\Event\PdoOutboxBoundary;
 use Zef\Framework\Adapters\Event\PdoOutboxDialect;
 use Zef\Framework\Adapters\Event\PdoOutboxEntries;
 use Zef\Framework\Adapters\Event\PdoOutboxPayload;
@@ -24,12 +23,17 @@ use Zef\Framework\Adapters\Event\PdoOutboxRelay;
 use Zef\Framework\Adapters\Event\PdoOutboxSchema;
 use Zef\Framework\Adapters\Event\PdoOutboxStore;
 use Zef\Framework\Adapters\Event\PdoOutboxTables;
+use Zef\Framework\Adapters\Event\PdoPortBoundary;
 use Zef\Framework\Database\ConnectionInterface;
 use Zef\Framework\Database\SqlQuery;
+use Zef\Framework\Database\TableName;
 use Zef\Framework\Database\TransactionManager;
+use Zef\Framework\Event\DeliveryEntryId;
+use Zef\Framework\Event\DeliveryEnvelope;
 use Zef\Framework\Event\EventDispatcher;
 use Zef\Framework\Event\EventName;
 use Zef\Framework\Event\EventShape;
+use Zef\Framework\Event\ListenerIdentity;
 use Zef\Framework\Event\ListenerPriority;
 use Zef\Framework\Event\OutboxMessage;
 use Zef\Framework\Event\OutboxMessageId;
@@ -59,7 +63,7 @@ use Zef\Test\Support\Adapters\Event\ScriptedDeliveryConnection;
  */
 #[CoversClass(PdoOutboxStore::class)]
 #[CoversClass(PdoOutboxAdmission::class)]
-#[CoversClass(PdoOutboxBoundary::class)]
+#[CoversClass(PdoPortBoundary::class)]
 #[CoversClass(PdoOutboxDialect::class)]
 #[CoversClass(PdoOutboxEntries::class)]
 #[CoversClass(PdoOutboxPending::class)]
@@ -117,10 +121,14 @@ final class PdoOutboxStoreTest extends TestCase
             new PdoOutboxStore($this->connection, 8, 'zef-');
             self::fail('The prefix that composes an invalid table name was not refused.');
         } catch (InvalidArgumentException $invalidArgumentException) {
-            self::assertStringContainsString(
-                'zef-outbox',
+            self::assertSame(
+                "A PDO outbox store's table prefix must compose valid table"
+                . ' names (letters, digits and underscores, a letter or an'
+                . " underscore first, at most sixty-four bytes): 'zef-outbox'"
+                . ' refuses.',
                 $invalidArgumentException->getMessage(),
             );
+            self::assertSame(0, $invalidArgumentException->getCode());
         }
     }
 
@@ -230,6 +238,24 @@ final class PdoOutboxStoreTest extends TestCase
         self::assertSame(2, $pdoOutboxStore->pendingCount());
     }
 
+    public function testAStoreOfCapacityOneAdmitsItsSingleRow(): void
+    {
+        $pdoOutboxStore = new PdoOutboxStore($this->connection, 1, 'zef_');
+
+        $pdoOutboxStore->append($this->message(100));
+
+        self::assertSame(1, $pdoOutboxStore->pendingCount());
+    }
+
+    public function testTheEpochAppendMomentIsTheBoundaryTheGrammarAdmits(): void
+    {
+        $pdoOutboxStore = new PdoOutboxStore($this->connection, 8, 'zef_');
+
+        $pdoOutboxStore->append($this->message(0));
+
+        self::assertSame(1, $pdoOutboxStore->pendingCount());
+    }
+
     public function testThePendingReadOrdersByAppendedAtThenIdentity(): void
     {
         $pdoOutboxStore = new PdoOutboxStore($this->connection, 8, 'zef_');
@@ -294,6 +320,70 @@ final class PdoOutboxStoreTest extends TestCase
                 $invalidArgumentException->getMessage(),
             );
         }
+    }
+
+    public function testTheRelayRefusesItsLimitBeforeTouchingTheEngine(): void
+    {
+        $pdoPortBoundary = new PdoPortBoundary(
+            new ScriptedDeliveryConnection('sqlite', [], [], true),
+            'The outbox store refused: ',
+        );
+        $pdoOutboxTables = new PdoOutboxTables('zef_');
+        $pdoOutboxRelay = new PdoOutboxRelay(
+            $pdoPortBoundary,
+            new PdoOutboxPending($pdoPortBoundary, $pdoOutboxTables),
+            new PdoOutboxRecords(new PdoOutboxPayload()),
+            new PdoOutboxEntries($pdoPortBoundary, $pdoOutboxTables),
+        );
+
+        try {
+            $pdoOutboxRelay->relay(0, static function (): void {
+            });
+            self::fail('The zero limit must refuse before the pass touches the engine.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame(
+                'A relay pass relays at least one row, got 0.',
+                $invalidArgumentException->getMessage(),
+            );
+        }
+    }
+
+    public function testTheRelayHandsOffAtMostOneRowWhenTheLimitSpellsOne(): void
+    {
+        $pdoOutboxStore = new PdoOutboxStore($this->connection, 8, 'zef_');
+
+        $pdoOutboxStore->append($this->message(100), $this->message(101));
+
+        $relayed = $pdoOutboxStore->relay(1, static function (): void {
+        });
+
+        self::assertSame(1, $relayed);
+        self::assertSame(1, $pdoOutboxStore->pendingCount());
+    }
+
+    public function testTheRelayedRowCarriesItsFloatValuesWhole(): void
+    {
+        $pdoOutboxStore = new PdoOutboxStore($this->connection, 8, 'zef_');
+        $outboxMessage = new OutboxMessage(
+            OutboxMessageId::mint(),
+            new EventName('order.paid'),
+            ['price' => 2.0],
+            100,
+        );
+        $relayedMessages = null;
+
+        $pdoOutboxStore->append($outboxMessage);
+
+        $relayed = $pdoOutboxStore->relay(
+            8,
+            static function (OutboxMessage ...$outboxMessages) use (&$relayedMessages): void {
+                $relayedMessages = $outboxMessages;
+            },
+        );
+
+        self::assertSame(1, $relayed);
+        self::assertNotNull($relayedMessages);
+        self::assertSame(['price' => 2.0], $relayedMessages[0]->values());
     }
 
     public function testARefusedHandoffRollsTheWholePassBack(): void
@@ -448,11 +538,91 @@ final class PdoOutboxStoreTest extends TestCase
             });
             self::fail('The corrupt payload must refuse naming the row.');
         } catch (InvalidArgumentException $invalidArgumentException) {
-            self::assertStringContainsString(
-                $outboxMessage->messageId()->spelling(),
+            self::assertSame(
+                "The outbox row '" . $outboxMessage->messageId()->spelling()
+                . "' carries a payload that refuses to decode: Syntax error",
                 $invalidArgumentException->getMessage(),
             );
-            self::assertStringContainsString('refuses to decode', $invalidArgumentException->getMessage());
+            self::assertSame(0, $invalidArgumentException->getCode());
+        }
+    }
+
+    public function testAPayloadThatDecodesToAScalarRefusesNamingTheRow(): void
+    {
+        $pdoOutboxStore = new PdoOutboxStore($this->connection, 8, 'zef_');
+        $outboxMessage = $this->message(100);
+        $pdoOutboxStore->append($outboxMessage);
+
+        $this->connection->execute(
+            SqlQuery::raw(
+                "UPDATE zef_outbox SET payload = '123' WHERE message_id = '"
+                . $outboxMessage->messageId()->spelling() . "'",
+            ),
+        );
+
+        try {
+            $pdoOutboxStore->relay(8, static function (): void {
+            });
+            self::fail('A payload that decodes to a scalar must refuse naming the row.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame(
+                "The outbox row '" . $outboxMessage->messageId()->spelling()
+                . "' carries a payload that refuses to decode: The durable delivery"
+                . " record's values must be a JSON object, got int.",
+                $invalidArgumentException->getMessage(),
+            );
+            self::assertSame(0, $invalidArgumentException->getCode());
+        }
+    }
+
+    public function testThePayloadDecodeWalksTheDepthCeilingBothSides(): void
+    {
+        $pdoOutboxPayload = new PdoOutboxPayload();
+
+        // N nested objects consume N + 1 decode levels -- the value
+        // inside the deepest object is the level the engine counts --
+        // so the ceiling the decode spells (512) answers 511 nested
+        // objects and refuses the 512th.
+        $deepestSurviving = str_repeat('{"a":', 511) . '1' . str_repeat('}', 511);
+        $pastTheCeiling = str_repeat('{"a":', 512) . '1' . str_repeat('}', 512);
+
+        self::assertSame(
+            ['a' => ['a' => 1]],
+            $pdoOutboxPayload->decode('x' . str_repeat('a', 31), '{"a":{"a":1}}'),
+        );
+        self::assertArrayHasKey(
+            'a',
+            $pdoOutboxPayload->decode('x' . str_repeat('a', 31), $deepestSurviving),
+        );
+
+        try {
+            $pdoOutboxPayload->decode('x' . str_repeat('a', 31), $pastTheCeiling);
+            self::fail('A payload past the depth ceiling must refuse.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertStringContainsString(
+                "The outbox row 'x" . str_repeat('a', 31)
+                . "' carries a payload that refuses to decode: Maximum stack depth",
+                $invalidArgumentException->getMessage(),
+            );
+            self::assertSame(0, $invalidArgumentException->getCode());
+        }
+    }
+
+    public function testAnEmptyRemovalRefuses(): void
+    {
+        $pdoPortBoundary = new PdoPortBoundary($this->connection, 'The outbox store refused: ');
+        $pdoOutboxEntries = new PdoOutboxEntries($pdoPortBoundary, new PdoOutboxTables('zef_'));
+
+        try {
+            $pdoOutboxEntries->removeRows([]);
+            self::fail('An empty removal must refuse -- a pass that read nothing never reaches its own removal.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame(
+                'A relay pass removes the rows it relayed -- an empty removal'
+                . ' is a pass that read nothing, and a pass that read nothing'
+                . ' never reaches its own removal.',
+                $invalidArgumentException->getMessage(),
+            );
         }
     }
 
@@ -511,14 +681,14 @@ final class PdoOutboxStoreTest extends TestCase
     public function testThePendingCountRefusesAShapeTheContractDoesNotSpell(): void
     {
         $scriptedDeliveryConnection = new ScriptedDeliveryConnection('sqlite', [null]);
-        $pdoOutboxBoundary = new PdoOutboxBoundary($scriptedDeliveryConnection);
+        $pdoPortBoundary = new PdoPortBoundary($scriptedDeliveryConnection, 'The outbox store refused: ');
         $pdoOutboxTables = new PdoOutboxTables('zef_');
 
         try {
             $pdoOutboxAdmission = new PdoOutboxAdmission(
-                $pdoOutboxBoundary,
+                $pdoPortBoundary,
                 $pdoOutboxTables,
-                new PdoOutboxEntries($pdoOutboxBoundary, $pdoOutboxTables),
+                new PdoOutboxEntries($pdoPortBoundary, $pdoOutboxTables),
                 8,
             );
             $reflectionMethod = new ReflectionMethod($pdoOutboxAdmission, 'pendingCount');
@@ -541,12 +711,12 @@ final class PdoOutboxStoreTest extends TestCase
             'CREATE TABLE IF NOT EXISTS zef_outbox (message_id CHAR(32) NOT NULL'
             . ' PRIMARY KEY, event_name VARCHAR(64) NOT NULL, payload TEXT NOT'
             . ' NULL, appended_at BIGINT NOT NULL)',
-            $pdoOutboxDialect->outboxTableDdl(new \Zef\Framework\Database\TableName('zef_outbox')),
+            $pdoOutboxDialect->outboxTableDdl(new TableName('zef_outbox')),
         );
         self::assertSame(
             'CREATE INDEX IF NOT EXISTS zef_outbox_appended_at ON zef_outbox'
             . ' (appended_at, message_id)',
-            $pdoOutboxDialect->outboxIndexDdl(new \Zef\Framework\Database\TableName('zef_outbox')),
+            $pdoOutboxDialect->outboxIndexDdl(new TableName('zef_outbox')),
         );
     }
 
@@ -560,10 +730,10 @@ final class PdoOutboxStoreTest extends TestCase
             . ' PRIMARY KEY, event_name VARCHAR(64) NOT NULL, payload TEXT NOT'
             . ' NULL, appended_at BIGINT NOT NULL, KEY zef_outbox_appended_at'
             . ' (appended_at, message_id))',
-            $pdoOutboxDialect->outboxTableDdl(new \Zef\Framework\Database\TableName('zef_outbox')),
+            $pdoOutboxDialect->outboxTableDdl(new TableName('zef_outbox')),
         );
         self::assertNull(
-            $pdoOutboxDialect->outboxIndexDdl(new \Zef\Framework\Database\TableName('zef_outbox')),
+            $pdoOutboxDialect->outboxIndexDdl(new TableName('zef_outbox')),
         );
     }
 
@@ -589,108 +759,53 @@ final class PdoOutboxStoreTest extends TestCase
             [[['message_id' => 'x', 'appended_at' => 1]]],
         );
 
-        $pdoOutboxBoundary = new PdoOutboxBoundary($scriptedDeliveryConnection);
+        $pdoPortBoundary = new PdoPortBoundary(
+            $scriptedDeliveryConnection,
+            'The outbox store refused: ',
+        );
 
-        self::assertSame('sqlite', $pdoOutboxBoundary->driver());
-        self::assertSame(1, $pdoOutboxBoundary->execute(SqlQuery::raw('INSERT INTO t VALUES (1)')));
+        self::assertSame('sqlite', $pdoPortBoundary->driver());
+        self::assertSame(1, $pdoPortBoundary->execute(SqlQuery::raw('INSERT INTO t VALUES (1)')));
         self::assertSame(
             [['message_id' => 'x', 'appended_at' => 1]],
-            $pdoOutboxBoundary->fetchAll(SqlQuery::raw('SELECT * FROM t')),
+            $pdoPortBoundary->fetchAll(SqlQuery::raw('SELECT * FROM t')),
         );
-        self::assertSame(['message_id' => 'x', 'appended_at' => 1], $pdoOutboxBoundary->fetchOne(SqlQuery::raw('SELECT * FROM t')));
+        self::assertSame(
+            ['message_id' => 'x', 'appended_at' => 1],
+            $pdoPortBoundary->fetchOne(SqlQuery::raw('SELECT * FROM t')),
+        );
         self::assertNull($scriptedDeliveryConnection->lastInsertId());
     }
 
     public function testTheBoundaryAnswersEveryEngineRefusalInThePortsFamily(): void
     {
-        $refusingConnection = new class implements ConnectionInterface {
-            #[Override]
-            public function driver(): string
-            {
-                return 'sqlite';
-            }
+        $pdoPortBoundary = new PdoPortBoundary(
+            new ScriptedDeliveryConnection('sqlite', [], [], true),
+            'The outbox store refused: ',
+        );
 
-            #[Override]
-            public function execute(SqlQuery $sqlQuery): int
-            {
-                throw $this->refusal();
-            }
+        $verbs = [
+            static fn (): int => $pdoPortBoundary->execute(SqlQuery::raw('SELECT 1')),
+            static fn (): array => $pdoPortBoundary->fetchAll(SqlQuery::raw('SELECT 1')),
+            static fn (): ?array => $pdoPortBoundary->fetchOne(SqlQuery::raw('SELECT 1')),
+            $pdoPortBoundary->lastInsertId(...),
+            static fn (): null => $pdoPortBoundary->beginTransaction(),
+            $pdoPortBoundary->commit(...),
+            $pdoPortBoundary->rollBack(...),
+            $pdoPortBoundary->transactionLevel(...),
+            static fn (): mixed => $pdoPortBoundary->transaction(static fn (): null => null),
+        ];
 
-            #[Override]
-            public function fetchAll(SqlQuery $sqlQuery): array
-            {
-                throw $this->refusal();
-            }
-
-            #[Override]
-            public function fetchOne(SqlQuery $sqlQuery): ?array
-            {
-                throw $this->refusal();
-            }
-
-            #[Override]
-            public function lastInsertId(): ?string
-            {
-                throw $this->refusal();
-            }
-
-            #[Override]
-            public function beginTransaction(?\Zef\Framework\Database\IsolationLevel $isolationLevel = null): void
-            {
-                throw $this->refusal();
-            }
-
-            #[Override]
-            public function commit(): void
-            {
-                throw $this->refusal();
-            }
-
-            #[Override]
-            public function rollBack(): void
-            {
-                throw $this->refusal();
-            }
-
-            #[Override]
-            public function transactionLevel(): int
-            {
-                throw $this->refusal();
-            }
-
-            #[Override]
-            public function transaction(callable $fn, ?\Zef\Framework\Database\IsolationLevel $isolationLevel = null): mixed
-            {
-                throw $this->refusal();
-            }
-
-            private function refusal(): \Zef\Framework\Database\QueryException
-            {
-                return new \Zef\Framework\Database\QueryException('the engine refuses');
-            }
-        };
-
-        $pdoOutboxBoundary = new PdoOutboxBoundary($refusingConnection);
-
-        foreach ([
-            static fn (): int => $pdoOutboxBoundary->execute(SqlQuery::raw('SELECT 1')),
-            static fn (): array => $pdoOutboxBoundary->fetchAll(SqlQuery::raw('SELECT 1')),
-            static fn (): ?array => $pdoOutboxBoundary->fetchOne(SqlQuery::raw('SELECT 1')),
-            $pdoOutboxBoundary->lastInsertId(...),
-            static fn (): null => $pdoOutboxBoundary->beginTransaction(),
-            $pdoOutboxBoundary->commit(...),
-            $pdoOutboxBoundary->rollBack(...),
-            $pdoOutboxBoundary->transactionLevel(...),
-            static fn (): mixed => $pdoOutboxBoundary->transaction(static fn (): null => null),
-        ] as $verb) {
+        foreach ($verbs as $verb) {
             try {
                 $verb();
                 self::fail('The engine refusal was not translated.');
             } catch (InvalidArgumentException $invalidArgumentException) {
                 self::assertSame(
-                    'The outbox store refused: the engine refuses',
+                    'The outbox store refused: The scripted connection refuses.',
                     $invalidArgumentException->getMessage(),
                 );
+                self::assertSame(0, $invalidArgumentException->getCode());
             }
         }
     }
@@ -709,13 +824,13 @@ final class PdoOutboxStoreTest extends TestCase
      * The delivery envelope one relayed row's handoff writes into
      * the delivery store over the same connection.
      */
-    private function envelopeFor(OutboxMessage $outboxMessage): \Zef\Framework\Event\DeliveryEnvelope
+    private function envelopeFor(OutboxMessage $outboxMessage): DeliveryEnvelope
     {
-        return new \Zef\Framework\Event\DeliveryEnvelope(
-            \Zef\Framework\Event\DeliveryEntryId::mint(),
+        return new DeliveryEnvelope(
+            DeliveryEntryId::mint(),
             $outboxMessage->name(),
             $outboxMessage->values(),
-            new \Zef\Framework\Event\ListenerIdentity('app.orders.audit'),
+            new ListenerIdentity('app.orders.audit'),
             1,
             0,
         );
@@ -727,7 +842,9 @@ final class PdoOutboxStoreTest extends TestCase
      */
     private function businessTable(): void
     {
-        $this->connection->execute(SqlQuery::raw('CREATE TABLE IF NOT EXISTS business (id INTEGER PRIMARY KEY, amount INT)'));
+        $this->connection->execute(
+            SqlQuery::raw('CREATE TABLE IF NOT EXISTS business (id INTEGER PRIMARY KEY, amount INT)'),
+        );
     }
 
     private function businessWrite(ConnectionInterface $connection): void

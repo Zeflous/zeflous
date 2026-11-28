@@ -13,6 +13,7 @@ use Zef\Framework\Adapters\Event\PdoDeliveryStore;
 use Zef\Framework\ApplicationBootstrapper;
 use Zef\Framework\Config\Config;
 use Zef\Framework\Config\ConfigException;
+use Zef\Framework\DatabaseConnectionWiring;
 use Zef\Framework\Event\DeferredDeliveryStore;
 use Zef\Framework\Event\DeliveryEntryId;
 use Zef\Framework\Event\DeliveryEnvelope;
@@ -37,6 +38,7 @@ use Zef\Framework\Storage\StorageLane;
  * @internal
  */
 #[CoversClass(EventStorageWiring::class)]
+#[CoversClass(DatabaseConnectionWiring::class)]
 final class EventStorageWiringTest extends TestCase
 {
     private string $root;

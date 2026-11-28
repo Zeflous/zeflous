@@ -11,10 +11,9 @@ use Random\RandomException;
  * The outbox row's own identity: thirty-two lowercase hexadecimal
  * characters, minted from the engine's random source the moment a
  * transactional defer spells a new row -- the outbox twin of
- * {@see DeliveryEntryId}, carrying the same grammar and the same
- * `D`-anchored refusal (#786: PCRE's bare `$` also matches
- * immediately before a final newline, so the canonical spelling
- * must never silently carry a control byte). Where the delivery
+ * {@see DeliveryEntryId}, carrying the same grammar through the
+ * one fold both spell it over ({@see HexIdentityGrammar}, the
+ * `D`-anchored refusal #786 taught). Where the delivery
  * entry names ONE listener's pending delivery, the outbox row
  * names the EVENT the host appended -- the relay's defer mints
  * the delivery identities the row becomes, each fresh, exactly as
@@ -30,8 +29,6 @@ use Random\RandomException;
  */
 final readonly class OutboxMessageId
 {
-    private const int HEX_LENGTH = 32;
-
     private string $id;
 
     /**
@@ -40,14 +37,7 @@ final readonly class OutboxMessageId
      */
     public function __construct(string $id)
     {
-        if (preg_match('/^[0-9a-f]{' . self::HEX_LENGTH . '}$/D', $id) !== 1) {
-            throw new InvalidArgumentException(
-                'An outbox message id must be exactly ' . self::HEX_LENGTH
-                . " lowercase hexadecimal characters, got '" . $id . "'.",
-            );
-        }
-
-        $this->id = $id;
+        $this->id = HexIdentityGrammar::assert($id, 'An outbox message id');
     }
 
     /**
@@ -60,7 +50,7 @@ final readonly class OutboxMessageId
      */
     public static function mint(): self
     {
-        return new self(bin2hex(random_bytes(16)));
+        return new self(HexIdentityGrammar::mint());
     }
 
     /**

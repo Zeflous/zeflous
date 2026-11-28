@@ -12,7 +12,6 @@ use Zef\Framework\Adapters\Database\ConnectionConfig;
 use Zef\Framework\Adapters\Database\PdoConnection;
 use Zef\Framework\Adapters\Event\PdoDeliveryAdmission;
 use Zef\Framework\Adapters\Event\PdoDeliveryBooks;
-use Zef\Framework\Adapters\Event\PdoDeliveryBoundary;
 use Zef\Framework\Adapters\Event\PdoDeliveryClaim;
 use Zef\Framework\Adapters\Event\PdoDeliveryDeadLane;
 use Zef\Framework\Adapters\Event\PdoDeliveryDialect;
@@ -23,6 +22,7 @@ use Zef\Framework\Adapters\Event\PdoDeliverySchema;
 use Zef\Framework\Adapters\Event\PdoDeliveryStore;
 use Zef\Framework\Adapters\Event\PdoDeliveryTables;
 use Zef\Framework\Adapters\Event\PdoDeliveryUpsert;
+use Zef\Framework\Adapters\Event\PdoPortBoundary;
 use Zef\Framework\Database\ConnectionInterface;
 use Zef\Framework\Database\QueryBuilder;
 use Zef\Framework\Database\QueryException;
@@ -71,7 +71,7 @@ use Zef\Test\Support\Adapters\Event\ScriptedDeliveryConnection;
  */
 #[CoversClass(PdoDeliveryStore::class)]
 #[CoversClass(PdoDeliveryAdmission::class)]
-#[CoversClass(PdoDeliveryBoundary::class)]
+#[CoversClass(PdoPortBoundary::class)]
 #[CoversClass(PdoDeliveryBooks::class)]
 #[CoversClass(PdoDeliveryClaim::class)]
 #[CoversClass(PdoDeliveryDeadLane::class)]
@@ -974,23 +974,23 @@ final class PdoDeliveryStoreTest extends TestCase
             [['pending' => 7]],
             [[['entry_id' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'record' => '{}']]],
         );
-        $pdoDeliveryBoundary = new PdoDeliveryBoundary($scriptedDeliveryConnection);
+        $pdoPortBoundary = new PdoPortBoundary($scriptedDeliveryConnection, 'The delivery store refused: ');
         $statement = SqlQuery::raw('SELECT 1');
 
-        self::assertSame(1, $pdoDeliveryBoundary->execute($statement));
+        self::assertSame(1, $pdoPortBoundary->execute($statement));
         self::assertSame(
             [['entry_id' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'record' => '{}']],
-            $pdoDeliveryBoundary->fetchAll($statement),
+            $pdoPortBoundary->fetchAll($statement),
         );
-        self::assertSame(['pending' => 7], $pdoDeliveryBoundary->fetchOne($statement));
-        self::assertNull($pdoDeliveryBoundary->lastInsertId());
-        self::assertSame(0, $pdoDeliveryBoundary->transactionLevel());
-        $pdoDeliveryBoundary->beginTransaction();
-        $pdoDeliveryBoundary->commit();
-        $pdoDeliveryBoundary->rollBack();
+        self::assertSame(['pending' => 7], $pdoPortBoundary->fetchOne($statement));
+        self::assertNull($pdoPortBoundary->lastInsertId());
+        self::assertSame(0, $pdoPortBoundary->transactionLevel());
+        $pdoPortBoundary->beginTransaction();
+        $pdoPortBoundary->commit();
+        $pdoPortBoundary->rollBack();
 
         $receivedConnection = null;
-        $pdoDeliveryBoundary->transaction(
+        $pdoPortBoundary->transaction(
             static function (ConnectionInterface $connection) use (&$receivedConnection): null {
                 $receivedConnection = $connection;
 
@@ -1011,28 +1011,29 @@ final class PdoDeliveryStoreTest extends TestCase
 
     public function testTheBoundaryAnswersEveryEngineRefusalInThePortsFamily(): void
     {
-        $pdoDeliveryBoundary = new PdoDeliveryBoundary(
+        $pdoPortBoundary = new PdoPortBoundary(
             new ScriptedDeliveryConnection('sqlite', [], [], true),
+            'The delivery store refused: ',
         );
 
-        self::assertSame('sqlite', $pdoDeliveryBoundary->driver());
+        self::assertSame('sqlite', $pdoPortBoundary->driver());
 
         $operations = [
-            'execute' => static fn (): int => $pdoDeliveryBoundary->execute(
+            'execute' => static fn (): int => $pdoPortBoundary->execute(
                 SqlQuery::raw('SELECT 1'),
             ),
-            'fetchAll' => static fn (): array => $pdoDeliveryBoundary->fetchAll(
+            'fetchAll' => static fn (): array => $pdoPortBoundary->fetchAll(
                 SqlQuery::raw('SELECT 1'),
             ),
-            'fetchOne' => static fn (): ?array => $pdoDeliveryBoundary->fetchOne(
+            'fetchOne' => static fn (): ?array => $pdoPortBoundary->fetchOne(
                 SqlQuery::raw('SELECT 1'),
             ),
-            'lastInsertId' => $pdoDeliveryBoundary->lastInsertId(...),
-            'beginTransaction' => static fn (): null => $pdoDeliveryBoundary->beginTransaction(),
-            'commit' => $pdoDeliveryBoundary->commit(...),
-            'rollBack' => $pdoDeliveryBoundary->rollBack(...),
-            'transactionLevel' => $pdoDeliveryBoundary->transactionLevel(...),
-            'transaction' => static fn (): null => $pdoDeliveryBoundary->transaction(
+            'lastInsertId' => $pdoPortBoundary->lastInsertId(...),
+            'beginTransaction' => static fn (): null => $pdoPortBoundary->beginTransaction(),
+            'commit' => $pdoPortBoundary->commit(...),
+            'rollBack' => $pdoPortBoundary->rollBack(...),
+            'transactionLevel' => $pdoPortBoundary->transactionLevel(...),
+            'transaction' => static fn (): null => $pdoPortBoundary->transaction(
                 static fn (): null => null,
             ),
         ];
