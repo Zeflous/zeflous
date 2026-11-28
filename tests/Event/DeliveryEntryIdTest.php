@@ -8,15 +8,19 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Zef\Framework\Event\DeliveryEntryId;
+use Zef\Framework\Event\HexIdentityGrammar;
 
 /**
  * Pins the entry identity: the mint's 32 lowercase hexadecimal
  * characters, the mint's uniqueness, and every refusal a
- * misspelled id answers with.
+ * misspelled id answers with -- the grammar the family's
+ * identities share ({@see HexIdentityGrammar}) exercised through
+ * this identity's own voice.
  *
  * @internal
  */
 #[CoversClass(DeliveryEntryId::class)]
+#[CoversClass(HexIdentityGrammar::class)]
 final class DeliveryEntryIdTest extends TestCase
 {
     public function testTheMintAnswersThirtyTwoLowercaseHexCharacters(): void

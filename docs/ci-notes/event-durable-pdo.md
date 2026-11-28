@@ -37,7 +37,7 @@ one file — the environment, never the tree).
 | `PdoDeliveryTables` | the table vocabulary one prefix hangs (delivery / dead / attributed / quarantine / journal), each name validated by the family's own identifier grammar |
 | `PdoDeliveryDialect` | the spellings the three drivers answer differently: the delivery DDL (MySQL's inline index), the index statement, the two conflict tails |
 | `PdoDeliverySchema` | the layout posture: the five tables ensured present before the first verb runs, idempotently, the honest halt when the engine refuses |
-| `PdoDeliveryBoundary` | the port's family at the one seam every fold rides: the engine's typed refusals become the port's declared refusals, the original chained |
+| `PdoPortBoundary` | the port stores' shared boundary: the engine's typed refusals become the port's declared refusals at the one seam every fold rides, the original chained, voiced in the asking store's own refusal prefix (the outbox lane's CI settle replaced the delivery answer's own boundary class with the shared fold, KDD-TO10 in `docs/ci-notes/event-transactional-outbox.md`) |
 | `PdoDeliveryUpsert` | the conflict-tail write seam: the builder's INSERT with the dialect's tail appended, insert-once and insert-rewrite the only two doctrines |
 | `PdoDeliveryEntries` | the delivery row's own verbs: the one-statement batch write, the idempotent removal, the records read |
 | `PdoDeliveryAdmission` | the batch's admission: the capacity count, the refusal whole with the counts spelled, the write the engine answers all-or-nothing |
@@ -147,7 +147,9 @@ database lane's rule 17 spelling owns). The two existing adapters
 answer the port's family natively (the file lane's I/O refusals,
 the Redis wire's reply refusals); the database answer cannot change
 the engine's family, so it translates — at ONE seam: the connection
-every fold rides passes through `PdoDeliveryBoundary` first, and
+every fold rides passes through `PdoPortBoundary` first (the shared
+boundary fold the outbox lane's CI settle landed -- the store's own refusal
+prefix the one word that differs), and
 every engine refusal arrives as the port's declared family with the
 original chained, on every verb of the connection contract alike.
 The store's own refusals (the capacity arithmetic, the count shape

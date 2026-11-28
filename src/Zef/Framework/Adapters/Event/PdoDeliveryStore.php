@@ -23,7 +23,8 @@ use Zef\Framework\Event\ListenerIdentity;
  * PDO answers), the record spelling the Event lane's encoder
  * already owns (the record is the same JSON either side of the
  * store choice). The connection every fold rides passes through
- * the port boundary fold first ({@see PdoDeliveryBoundary}), so
+ * the port boundary fold first ({@see PdoPortBoundary}, voiced
+ * in this store's own refusal prefix), so
  * the engine's own typed refusals arrive as the port's declared
  * family on every verb alike; the due selection reads the index
  * the schema fold ensures; the exclusivity the file adapter
@@ -88,23 +89,23 @@ final readonly class PdoDeliveryStore implements DeferredDeliveryStore
         int $claimTimeoutSeconds,
         string $prefix,
     ) {
-        $pdoDeliveryBoundary = new PdoDeliveryBoundary($connection);
+        $pdoPortBoundary = new PdoPortBoundary($connection, 'The delivery store refused: ');
         $pdoDeliveryTables = new PdoDeliveryTables($prefix);
-        $pdoDeliveryDialect = new PdoDeliveryDialect($pdoDeliveryBoundary->driver());
-        $pdoDeliveryUpsert = new PdoDeliveryUpsert($pdoDeliveryBoundary, $pdoDeliveryDialect);
+        $pdoDeliveryDialect = new PdoDeliveryDialect($pdoPortBoundary->driver());
+        $pdoDeliveryUpsert = new PdoDeliveryUpsert($pdoPortBoundary, $pdoDeliveryDialect);
         $this->deliveryEnvelopeEncoder = new DeliveryEnvelopeEncoder();
-        $this->pdoDeliveryEntries = new PdoDeliveryEntries($pdoDeliveryBoundary, $pdoDeliveryTables);
+        $this->pdoDeliveryEntries = new PdoDeliveryEntries($pdoPortBoundary, $pdoDeliveryTables);
         $this->pdoDeliveryAdmission = new PdoDeliveryAdmission(
-            $pdoDeliveryBoundary,
+            $pdoPortBoundary,
             $pdoDeliveryTables,
             $this->pdoDeliveryEntries,
             $this->deliveryEnvelopeEncoder,
             $capacity,
         );
         $this->pdoDeliveryClaim = new PdoDeliveryClaim(
-            $pdoDeliveryBoundary,
+            $pdoPortBoundary,
             $pdoDeliveryTables,
-            new PdoDeliveryDueScan($pdoDeliveryBoundary, $pdoDeliveryTables),
+            new PdoDeliveryDueScan($pdoPortBoundary, $pdoDeliveryTables),
             DeliveryEntryId::mint()->spelling(),
             $claimTimeoutSeconds,
         );
@@ -118,12 +119,12 @@ final readonly class PdoDeliveryStore implements DeferredDeliveryStore
             $pdoDeliveryTables,
         );
         $this->pdoDeliveryBooks = new PdoDeliveryBooks(
-            $pdoDeliveryBoundary,
+            $pdoPortBoundary,
             $pdoDeliveryTables,
             $pdoDeliveryUpsert,
         );
         new PdoDeliverySchema(
-            $pdoDeliveryBoundary,
+            $pdoPortBoundary,
             $pdoDeliveryDialect,
             $pdoDeliveryTables,
         )->ensure();
