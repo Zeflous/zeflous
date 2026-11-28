@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
-  "as_of": "2026-11-28T07:51:58Z",
+  "as_of": "2026-11-28T20:37:51Z",
   "repository": "Zeflous/zeflous",
   "version_source": "none",
   "latest_release": null,
   "next_release": "v0.1.0",
-  "unreleased_count": 367,
+  "unreleased_count": 368,
   "versions": [
     {
       "version": "Unreleased",
@@ -5523,6 +5523,52 @@
                 "sha": "9240dd171ac374cd6cf1d087a445df70c1f6149a",
                 "short_sha": "9240dd1",
                 "subject": "docs(roadmap): the pins follow the early-exit settle (#944)"
+              }
+            ]
+          },
+          {
+            "pr": 947,
+            "title": "feat(event): the transactional outbox over the same-transaction write and the relay",
+            "author": "mbetixz",
+            "category": "Features",
+            "merged_at": "2026-11-28T20:37:51Z",
+            "url": "https://github.com/Zeflous/zeflous/pull/947",
+            "file": "CHANGELOG-unreleased.md",
+            "commits": [
+              {
+                "sha": "3b5b45c08d57d38c5b5913cc6eaef0b1b111cc65",
+                "short_sha": "3b5b45c",
+                "subject": "feat(event): the transactional outbox over the same-transaction write and the relay"
+              },
+              {
+                "sha": "eeb381dc4e9a7ca5548ecf97b6d6df470f3c4a42",
+                "short_sha": "eeb381d",
+                "subject": "docs(roadmap): the transactional outbox's record and the pins follow the content head (#947)"
+              },
+              {
+                "sha": "5ed3c9b2645a4426c3488dfe9b6c78acd6787a66",
+                "short_sha": "5ed3c9b",
+                "subject": "Merge branch 'main' into feat/transactional-outbox"
+              },
+              {
+                "sha": "89dd11961384cb967d3c46ae64b69af62a0ee57d",
+                "short_sha": "89dd119",
+                "subject": "fix(event): settle the first CI round's findings over the outbox lane"
+              },
+              {
+                "sha": "c75fcbad693e423b9153a2031c869066bd118621",
+                "short_sha": "c75fcba",
+                "subject": "docs(roadmap): the pins follow the CI settle (#947)"
+              },
+              {
+                "sha": "b17eaa02bad4cc89a245a60820fd5e94086e24db",
+                "short_sha": "b17eaa0",
+                "subject": "fix(event): settle the mutation round's second answer -- the attribution-woke mutants"
+              },
+              {
+                "sha": "bc5b43fece54feff5d214e968fb5ea45b05a5490",
+                "short_sha": "bc5b43f",
+                "subject": "docs(roadmap): the pins follow the mutation round's second settle (#947)"
               }
             ]
           }
@@ -25747,6 +25793,52 @@
               "sha": "9240dd171ac374cd6cf1d087a445df70c1f6149a",
               "short_sha": "9240dd1",
               "subject": "docs(roadmap): the pins follow the early-exit settle (#944)"
+            }
+          ]
+        },
+        {
+          "pr": 947,
+          "title": "feat(event): the transactional outbox over the same-transaction write and the relay",
+          "author": "mbetixz",
+          "category": "Features",
+          "merged_at": "2026-11-28T20:37:51Z",
+          "url": "https://github.com/Zeflous/zeflous/pull/947",
+          "file": "CHANGELOG-unreleased.md",
+          "commits": [
+            {
+              "sha": "3b5b45c08d57d38c5b5913cc6eaef0b1b111cc65",
+              "short_sha": "3b5b45c",
+              "subject": "feat(event): the transactional outbox over the same-transaction write and the relay"
+            },
+            {
+              "sha": "eeb381dc4e9a7ca5548ecf97b6d6df470f3c4a42",
+              "short_sha": "eeb381d",
+              "subject": "docs(roadmap): the transactional outbox's record and the pins follow the content head (#947)"
+            },
+            {
+              "sha": "5ed3c9b2645a4426c3488dfe9b6c78acd6787a66",
+              "short_sha": "5ed3c9b",
+              "subject": "Merge branch 'main' into feat/transactional-outbox"
+            },
+            {
+              "sha": "89dd11961384cb967d3c46ae64b69af62a0ee57d",
+              "short_sha": "89dd119",
+              "subject": "fix(event): settle the first CI round's findings over the outbox lane"
+            },
+            {
+              "sha": "c75fcbad693e423b9153a2031c869066bd118621",
+              "short_sha": "c75fcba",
+              "subject": "docs(roadmap): the pins follow the CI settle (#947)"
+            },
+            {
+              "sha": "b17eaa02bad4cc89a245a60820fd5e94086e24db",
+              "short_sha": "b17eaa0",
+              "subject": "fix(event): settle the mutation round's second answer -- the attribution-woke mutants"
+            },
+            {
+              "sha": "bc5b43fece54feff5d214e968fb5ea45b05a5490",
+              "short_sha": "bc5b43f",
+              "subject": "docs(roadmap): the pins follow the mutation round's second settle (#947)"
             }
           ]
         }
