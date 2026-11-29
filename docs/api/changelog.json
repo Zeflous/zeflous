@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
-  "as_of": "2026-11-28T20:37:51Z",
+  "as_of": "2026-11-29T07:03:12Z",
   "repository": "Zeflous/zeflous",
   "version_source": "none",
   "latest_release": null,
   "next_release": "v0.1.0",
-  "unreleased_count": 368,
+  "unreleased_count": 369,
   "versions": [
     {
       "version": "Unreleased",
@@ -5569,6 +5569,47 @@
                 "sha": "bc5b43fece54feff5d214e968fb5ea45b05a5490",
                 "short_sha": "bc5b43f",
                 "subject": "docs(roadmap): the pins follow the mutation round's second settle (#947)"
+              }
+            ]
+          },
+          {
+            "pr": 950,
+            "title": "feat(event): the amqp wire family -- the corridor, the grammar and the conversation",
+            "author": "mbetixz",
+            "category": "Features",
+            "merged_at": "2026-11-29T07:03:12Z",
+            "url": "https://github.com/Zeflous/zeflous/pull/950",
+            "file": "CHANGELOG-unreleased.md",
+            "commits": [
+              {
+                "sha": "9198d1dd473be4b8c24dcd0a09496fdedc9eb2ff",
+                "short_sha": "9198d1d",
+                "subject": "feat(event): the amqp wire family -- the corridor, the grammar and the conversation"
+              },
+              {
+                "sha": "5ce32368d1ebfe5c88501c6f8513c650fed140f2",
+                "short_sha": "5ce3236",
+                "subject": "docs(roadmap): the amqp wire family's record and the pins follow the content head (#950)"
+              },
+              {
+                "sha": "decdda0e9315eee3d37a26668ae5ad433aed61ba",
+                "short_sha": "decdda0",
+                "subject": "fix(event): settle the first CI round's findings over the amqp wire lane"
+              },
+              {
+                "sha": "a28c5ecf4efdbb28c8b2346f4661f72d0c3e1593",
+                "short_sha": "a28c5ec",
+                "subject": "docs(roadmap): the pins follow the amqp wire's first CI settle (#950)"
+              },
+              {
+                "sha": "b32bee7ec02a5fcd5e2336edd5e8a6ba850ea9da",
+                "short_sha": "b32bee7",
+                "subject": "fix(event): settle the second CI round's findings over the amqp wire lane"
+              },
+              {
+                "sha": "7c05793ed83e687375a0cf02fc15d5af3f9ba1c7",
+                "short_sha": "7c05793",
+                "subject": "docs(roadmap): the pins follow the amqp wire's second CI settle (#950)"
               }
             ]
           }
@@ -25839,6 +25880,47 @@
               "sha": "bc5b43fece54feff5d214e968fb5ea45b05a5490",
               "short_sha": "bc5b43f",
               "subject": "docs(roadmap): the pins follow the mutation round's second settle (#947)"
+            }
+          ]
+        },
+        {
+          "pr": 950,
+          "title": "feat(event): the amqp wire family -- the corridor, the grammar and the conversation",
+          "author": "mbetixz",
+          "category": "Features",
+          "merged_at": "2026-11-29T07:03:12Z",
+          "url": "https://github.com/Zeflous/zeflous/pull/950",
+          "file": "CHANGELOG-unreleased.md",
+          "commits": [
+            {
+              "sha": "9198d1dd473be4b8c24dcd0a09496fdedc9eb2ff",
+              "short_sha": "9198d1d",
+              "subject": "feat(event): the amqp wire family -- the corridor, the grammar and the conversation"
+            },
+            {
+              "sha": "5ce32368d1ebfe5c88501c6f8513c650fed140f2",
+              "short_sha": "5ce3236",
+              "subject": "docs(roadmap): the amqp wire family's record and the pins follow the content head (#950)"
+            },
+            {
+              "sha": "decdda0e9315eee3d37a26668ae5ad433aed61ba",
+              "short_sha": "decdda0",
+              "subject": "fix(event): settle the first CI round's findings over the amqp wire lane"
+            },
+            {
+              "sha": "a28c5ecf4efdbb28c8b2346f4661f72d0c3e1593",
+              "short_sha": "a28c5ec",
+              "subject": "docs(roadmap): the pins follow the amqp wire's first CI settle (#950)"
+            },
+            {
+              "sha": "b32bee7ec02a5fcd5e2336edd5e8a6ba850ea9da",
+              "short_sha": "b32bee7",
+              "subject": "fix(event): settle the second CI round's findings over the amqp wire lane"
+            },
+            {
+              "sha": "7c05793ed83e687375a0cf02fc15d5af3f9ba1c7",
+              "short_sha": "7c05793",
+              "subject": "docs(roadmap): the pins follow the amqp wire's second CI settle (#950)"
             }
           ]
         }
