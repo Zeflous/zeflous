@@ -85,24 +85,11 @@ final readonly class AmqpDeliveryContent
 
         if ($amqpFrame->type() !== $type) {
             throw new InvalidArgumentException(
-                'The AMQP broker answered a ' . $this->typeSpelling($amqpFrame->type())
-                . ' frame where ' . $spelling . ' was awaited (' . $context . ').',
+                'The AMQP broker answered a frame of type ' . $amqpFrame->type()
+                . ' where ' . $spelling . ' was awaited (' . $context . ').',
             );
         }
 
         return $amqpFrame;
-    }
-
-    /**
-     * A frame type's own spelling, for the refusals that name what
-     * arrived instead of what was awaited.
-     */
-    private function typeSpelling(int $type): string
-    {
-        return $type === AmqpFrame::TYPE_METHOD ? 'method' : (
-            $type === AmqpFrame::TYPE_CONTENT_HEADER ? 'content header' : (
-                $type === AmqpFrame::TYPE_CONTENT_BODY ? 'content body' : 'heartbeat'
-            )
-        );
     }
 }

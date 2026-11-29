@@ -15,9 +15,9 @@ use Zef\Framework\Adapters\Event\AmqpDeliveryAdmission;
 use Zef\Framework\Adapters\Event\AmqpDeliveryAttribution;
 use Zef\Framework\Adapters\Event\AmqpDeliveryBooks;
 use Zef\Framework\Adapters\Event\AmqpDeliveryClaim;
-use Zef\Framework\Adapters\Event\AmqpDeliveryCycle;
 use Zef\Framework\Adapters\Event\AmqpDeliveryConnection;
 use Zef\Framework\Adapters\Event\AmqpDeliveryContent;
+use Zef\Framework\Adapters\Event\AmqpDeliveryCycle;
 use Zef\Framework\Adapters\Event\AmqpDeliveryDeadLane;
 use Zef\Framework\Adapters\Event\AmqpDeliveryGet;
 use Zef\Framework\Adapters\Event\AmqpDeliveryHolds;
@@ -339,7 +339,7 @@ final class AmqpDeliveryStoreTest extends TestCase
             self::fail('The method frame where the content header was awaited was not refused.');
         } catch (InvalidArgumentException $invalidArgumentException) {
             self::assertSame(
-                'The AMQP broker answered a method frame where the content'
+                'The AMQP broker answered a frame of type 1 where the content'
                 . ' header was awaited (the held delivery was awaited).',
                 $invalidArgumentException->getMessage(),
             );
@@ -418,6 +418,23 @@ final class AmqpDeliveryStoreTest extends TestCase
         self::assertSame($record, $frames[4]->payload());
         self::assertSame('basic.ack', $frames[5]->method()->spelling());
         self::assertSame(2, $frames[5]->channel());
+    }
+
+    public function testTheAttributionWalkEndsAtTheQueuesOwnEnd(): void
+    {
+        $entry = DeliveryEntryId::mint()->spelling();
+        $this->readsConstructionAnswers();
+        $this->reads(
+            $this->declareOk('zef_:attributed:App.Listener', 2),
+            $this->getOk('zef_:attributed:App.Listener', 1, $entry),
+            $this->getEmpty(),
+            $this->commitOk(),
+        );
+        $amqpDeliveryStore = $this->store();
+
+        $count = $amqpDeliveryStore->deadLettersAttributedTo(new ListenerIdentity('App.Listener'));
+
+        self::assertSame(1, $count, 'the walk ends at the queue end the broker answers -- the bound is only the walk ceiling');
     }
 
     public function testTheAttributionCountIsDistinctAndRestores(): void
@@ -544,6 +561,27 @@ final class AmqpDeliveryStoreTest extends TestCase
         self::assertSame('queue.declare', $frames[0]->method()->spelling());
         self::assertSame('basic.publish', $frames[1]->method()->spelling());
         self::assertSame('tx.commit', $frames[4]->method()->spelling());
+    }
+
+    public function testTheDeadLaneWalkEndsAtTheQueuesOwnEnd(): void
+    {
+        $this->readsConstructionAnswers();
+        $envelope = $this->envelope(100);
+        $oldStory = new DeliveryEnvelopeEncoder()->encodeDeadLetter($envelope, 'RuntimeException', 'the old story', 850);
+        $this->reads(
+            $this->declareOk('zef_:dead:' . $envelope->entryId()->spelling(), 2),
+            $this->getOk('zef_:dead:' . $envelope->entryId()->spelling(), 4, $oldStory),
+            $this->getEmpty(),
+            $this->commitOk(),
+        );
+        $amqpDeliveryStore = $this->store();
+        AmqpSocketDoubleState::$writtenChunks = [];
+
+        $amqpDeliveryStore->deadLetter($envelope, 'RuntimeException', 'the new story', 900);
+
+        $frames = $this->writtenFrames();
+        self::assertCount(8, $frames, 'declare, the two gets the bound spelled, the story carriage, the commit, the ack');
+        self::assertSame('basic.ack', $frames[7]->method()->spelling(), 'the walk finished the held original it read');
     }
 
     public function testPendingCountSpellsTheDeclare(): void

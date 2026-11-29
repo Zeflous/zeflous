@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Zef\Framework\Adapters\Event\AmqpDeliveryStore;
 use Zef\Framework\Adapters\Event\FileDeliveryStore;
 use Zef\Framework\Adapters\Event\PdoDeliveryStore;
 use Zef\Framework\ApplicationBootstrapper;
@@ -22,6 +23,8 @@ use Zef\Framework\Event\EventName;
 use Zef\Framework\Event\ListenerIdentity;
 use Zef\Framework\EventStorageWiring;
 use Zef\Framework\Storage\StorageLane;
+use Zef\Test\Support\Adapters\Amqp\AmqpMockServer;
+use Zef\Test\Support\Adapters\Amqp\AmqpSocketDoubleState;
 
 /**
  * Pins the events family's wiring onto the `files/**` route map:
@@ -281,6 +284,94 @@ final class EventStorageWiringTest extends TestCase
         $store->save(self::envelope('44444444444444444444444444444444'));
 
         self::assertSame(1, $store->pendingCount());
+    }
+
+    public function testTheAmqpWordComposesTheStoreOverTheDeclaredAddress(): void
+    {
+        AmqpSocketDoubleState::reset();
+        AmqpSocketDoubleState::$connectAnswer = fopen('php://memory', 'r+b');
+        AmqpSocketDoubleState::$readChunks = array_map(
+            static fn (string $payload): string => "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce",
+            [
+                "\x00\x0a\x00\x0a",
+                "\x00\x0a\x00\x1e\x00\x00\x00\x00\x00\x00\x00\x00",
+                "\x00\x0a\x00\x29",
+            ],
+        );
+        foreach ([1, 2] as $channel) {
+            AmqpSocketDoubleState::$readChunks[]
+                = "\x01" . pack('n', $channel) . pack('N', 4) . "\x00\x14\x00\x0b\xce";
+        }
+        AmqpSocketDoubleState::$readChunks[]
+            = "\x01" . pack('n', 1) . pack('N', 4) . "\x00\x5a\x00\x0b\xce";
+
+        try {
+            $store = EventStorageWiring::store(new Config([
+                'events' => ['deferred' => [
+                    'store' => 'amqp',
+                    'host' => 'mq.internal',
+                    'port' => 5673,
+                    'timeout' => 1.5,
+                    'username' => 'app',
+                    'password' => 'secret',
+                    'virtual_host' => '/prod',
+                ]],
+            ]));
+
+            self::assertInstanceOf(AmqpDeliveryStore::class, $store);
+
+            $startOk = AmqpSocketDoubleState::$writtenChunks[1];
+            self::assertStringContainsString("\x00app\x00secret", $startOk, 'the declared credentials ride the PLAIN introduction');
+            $open = AmqpSocketDoubleState::$writtenChunks[3];
+            self::assertStringContainsString('/prod', $open, 'the declared virtual host rides the connection opening');
+        } finally {
+            AmqpSocketDoubleState::reset();
+        }
+    }
+
+    public function testTheAmqpWordRefusesNamingTheDeclaredAddressWhenTheBrokerIsUnreachable(): void
+    {
+        AmqpSocketDoubleState::reset();
+        AmqpSocketDoubleState::$connectAnswer = false;
+
+        try {
+            EventStorageWiring::store(new Config([
+                'events' => ['deferred' => ['store' => 'amqp', 'host' => 'mq.internal', 'port' => 5673]],
+            ]));
+            self::fail('The unreachable declared broker must refuse at the composition.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame(
+                "The AMQP broker at 'mq.internal:5673' refused the connection: Connection refused (111).",
+                $invalidArgumentException->getMessage(),
+            );
+        } finally {
+            AmqpSocketDoubleState::reset();
+        }
+    }
+
+    public function testTheBootResolvesTheAmqpWordOverTheMockBroker(): void
+    {
+        $amqpMockServer = new AmqpMockServer();
+        $amqpMockServer->start();
+        $bootTree = $this->temporaryBootTree([
+            'events.php' => '<?php return ["deferred" => ["store" => "amqp",'
+                . ' "host" => ' . var_export($amqpMockServer->host(), true) . ','
+                . ' "port" => ' . $amqpMockServer->port() . ']];',
+        ]);
+
+        try {
+            $kernel = new ApplicationBootstrapper()->boot($bootTree . '/configs');
+
+            $store = $kernel->container()->get('events.deferred.store');
+
+            self::assertInstanceOf(AmqpDeliveryStore::class, $store);
+
+            $store->save(self::envelope('77777777777777777777777777777777'));
+
+            self::assertSame(1, $store->pendingCount());
+        } finally {
+            $amqpMockServer->stop();
+        }
     }
 
     public function testTheCapacityDeclarationFlowsIntoTheStoresAdmissionBound(): void
