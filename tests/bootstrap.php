@@ -37,6 +37,8 @@ require __DIR__ . '/Support/Adapters/Temp/temp_file_function_doubles.php';
 
 require __DIR__ . '/Support/Adapters/Redis/resp_socket_function_doubles.php';
 
+require __DIR__ . '/Support/Adapters/Amqp/amqp_socket_function_doubles.php';
+
 require __DIR__ . '/Support/Adapters/View/view_file_function_doubles.php';
 
 require __DIR__ . '/Support/Logging/json_line_function_doubles.php';

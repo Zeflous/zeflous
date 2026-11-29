@@ -937,7 +937,33 @@
                 // mutator where applicable: they are not MBString
                 // targets. This ignore is scoped to that single
                 // method.
-                "Zef\\Framework\\ViewEngines::read"
+                // The view engine reader's method fold is value-equivalent
+                // under the MBString mutator by the same closed-vocabulary
+                // construction the scheme folds above carry.
+                "Zef\\Framework\\ViewEngines::read",
+                // The AMQP wire family's byte corridor: every mb_ call the
+                // family spells carries the '8bit' encoding -- the encoding
+                // IS byte semantics -- so the strlen/substr rewrites answer
+                // the same byte counts and cut the same bytes for every
+                // possible input (the binary payloads carry no character
+                // boundary to diverge on; the '8bit' spelling exists
+                // precisely to keep the engine's default character
+                // semantics out of a byte protocol). The neighbouring
+                // non-mb_ calls are not MBString targets to begin with.
+                // These ignores are scoped to the family's own methods,
+                // one per fold the byte corridor spells.
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpContentHeader::bodySizeOf",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpFieldTable::encode",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpFrame::method",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpFrame::arguments",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpFrameReader::frame",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpFrameReader::bytes",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpFrameWriter::frame",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpSocket::carry",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireReader::__construct",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireReader::next",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::shortstr",
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::longstr"
             ],
             "ignoreSourceCodeByRegex": [
                 "\\$method = mb_strtoupper\\(\\$request->getMethod\\(\\)\\);",
