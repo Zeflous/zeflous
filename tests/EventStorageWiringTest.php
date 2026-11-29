@@ -290,9 +290,8 @@ final class EventStorageWiringTest extends TestCase
     {
         AmqpSocketDoubleState::reset();
         AmqpSocketDoubleState::$connectAnswer = fopen('php://memory', 'r+b');
-        $frame = static fn (string $payload): string => "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
         AmqpSocketDoubleState::$readChunks = array_map(
-            $frame,
+            self::channelZeroFrame(...),
             [
                 "\x00\x0a\x00\x0a",
                 "\x00\x0a\x00\x1e\x00\x00\x00\x00\x00\x00\x00\x00",
@@ -473,11 +472,17 @@ final class EventStorageWiringTest extends TestCase
      * configuration directory (one file per entry) beside the
      * already-provisioned storage tree the root names.
      *
-     * @param array<string, string> $files the configuration files to write,
-     *                                     keyed by basename
-     *
      * @return non-empty-string the parent directory holding the pair
      */
+    /**
+     * One whole method frame on the connection's own channel -- the
+     * scripted broker answer the construction's opening spells.
+     */
+    private static function channelZeroFrame(string $payload): string
+    {
+        return "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
+    }
+
     private function temporaryBootTree(array $files): string
     {
         $parent = sys_get_temp_dir() . '/zef-event-storage-boot-' . bin2hex(random_bytes(8));
