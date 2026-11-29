@@ -472,17 +472,11 @@ final class EventStorageWiringTest extends TestCase
      * configuration directory (one file per entry) beside the
      * already-provisioned storage tree the root names.
      *
+     * @param array<string, string> $files the configuration files to write,
+     *                                     keyed by basename
+     *
      * @return non-empty-string the parent directory holding the pair
      */
-    /**
-     * One whole method frame on the connection's own channel -- the
-     * scripted broker answer the construction's opening spells.
-     */
-    private static function channelZeroFrame(string $payload): string
-    {
-        return "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
-    }
-
     private function temporaryBootTree(array $files): string
     {
         $parent = sys_get_temp_dir() . '/zef-event-storage-boot-' . bin2hex(random_bytes(8));
@@ -495,6 +489,15 @@ final class EventStorageWiringTest extends TestCase
         }
 
         return $parent;
+    }
+
+    /**
+     * One whole method frame on the connection's own channel -- the
+     * scripted broker answer the construction's opening spells.
+     */
+    private static function channelZeroFrame(string $payload): string
+    {
+        return "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
     }
 
     private function envelope(string $entryId): DeliveryEnvelope
