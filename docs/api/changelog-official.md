@@ -6,6 +6,7 @@
 
 **Merged pull requests:**
 
+- feat\(event\): the amqp wire family -- the corridor, the grammar and the conversation [\#950](https://github.com/Zeflous/zeflous/pull/950) ([mbetixz](https://github.com/mbetixz))
 - feat\(event\): the transactional outbox over the same-transaction write and the relay [\#947](https://github.com/Zeflous/zeflous/pull/947) ([mbetixz](https://github.com/mbetixz))
 - feat\(http\): the worker response emitter over the wire shape vocabulary [\#944](https://github.com/Zeflous/zeflous/pull/944) ([mbetixz](https://github.com/mbetixz))
 - feat\(view\): the twig answer over the host tree's own twig engine [\#942](https://github.com/Zeflous/zeflous/pull/942) ([mbetixz](https://github.com/mbetixz))
