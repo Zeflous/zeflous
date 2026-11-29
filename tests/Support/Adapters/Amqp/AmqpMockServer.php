@@ -199,16 +199,25 @@ final class AmqpMockServer
     private function releaseFiles(): void
     {
         foreach ([$this->reportFile, $this->stateFile] as $file) {
-            if ($file !== '' && is_file($file)) {
-                unlink($file);
-            }
-
-            if ($file !== '' && is_file($file . '.staging')) {
-                unlink($file . '.staging');
-            }
+            $this->release($file);
+            $this->release($file . '.staging');
         }
 
         $this->reportFile = '';
         $this->stateFile = '';
+    }
+
+    /**
+     * Releases one artefact file -- the early-exit guard the empty
+     * or absent spelling answers, the removal the only code that
+     * stays nested under nothing.
+     */
+    private function release(string $file): void
+    {
+        if ($file === '' || !is_file($file)) {
+            return;
+        }
+
+        unlink($file);
     }
 }

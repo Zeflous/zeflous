@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Zef\Test\Support\Adapters\Amqp;
 
+use Zef\Framework\Adapters\Amqp\AmqpUnpack;
+
 /**
  * The AMQP mock server's own loop: one listener on an ephemeral
  * loopback port, every accepted client served concurrently through
@@ -109,15 +111,17 @@ final readonly class AmqpMockServerLoop
 
                 $buffers[$id] .= $chunk;
 
-                if (!$this->serve($clients[$id], $conversations[$id], $id, $buffers, $awaitingHeaders)) {
-                    fclose($clients[$id]);
-                    unset(
-                        $clients[$id],
-                        $conversations[$id],
-                        $buffers[$id],
-                        $awaitingHeaders[$id],
-                    );
+                if ($this->serve($clients[$id], $conversations[$id], $id, $buffers, $awaitingHeaders)) {
+                    continue;
                 }
+
+                fclose($clients[$id]);
+                unset(
+                    $clients[$id],
+                    $conversations[$id],
+                    $buffers[$id],
+                    $awaitingHeaders[$id],
+                );
             }
         }
     }
@@ -157,8 +161,8 @@ final readonly class AmqpMockServerLoop
 
         while (mb_strlen($buffers[$id], '8bit') >= 8) {
             $type = \ord($buffers[$id][0]);
-            $channel = \Zef\Framework\Adapters\Amqp\AmqpUnpack::integer('n', mb_substr($buffers[$id], 1, 2, '8bit'));
-            $size = \Zef\Framework\Adapters\Amqp\AmqpUnpack::integer('N', mb_substr($buffers[$id], 3, 4, '8bit'));
+            $channel = AmqpUnpack::integer('n', mb_substr($buffers[$id], 1, 2, '8bit'));
+            $size = AmqpUnpack::integer('N', mb_substr($buffers[$id], 3, 4, '8bit'));
 
             if (mb_strlen($buffers[$id], '8bit') < 8 + $size) {
                 break;
