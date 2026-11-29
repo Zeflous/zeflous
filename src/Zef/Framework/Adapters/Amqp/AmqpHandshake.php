@@ -38,6 +38,9 @@ final readonly class AmqpHandshake
         'platform' => 'PHP',
     ];
 
+    /** The suffix every awaited-method context the conversation spells carries. */
+    private const string AWAITED_CONTEXT = ' was awaited';
+
     public function __construct(
         private AmqpSocket $amqpSocket,
         private AmqpFrameWriter $amqpFrameWriter,
@@ -75,7 +78,7 @@ final readonly class AmqpHandshake
         $this->amqpSocket->write("AMQP\x00\x00\x09\x01");
         $this->amqpFrameAwaiter->awaitMethod(
             0,
-            AmqpMethod::of('connection.start')->spelling() . ' was awaited',
+            AmqpMethod::of('connection.start')->spelling() . self::AWAITED_CONTEXT,
             AmqpMethod::of('connection.start'),
         );
 
@@ -106,7 +109,7 @@ final readonly class AmqpHandshake
     {
         [, $tuneArguments] = $this->amqpFrameAwaiter->awaitMethod(
             0,
-            AmqpMethod::of('connection.tune')->spelling() . ' was awaited',
+            AmqpMethod::of('connection.tune')->spelling() . self::AWAITED_CONTEXT,
             AmqpMethod::of('connection.tune'),
         );
         $amqpTune = new AmqpMethodDecoder()->connectionTune($tuneArguments);
@@ -161,7 +164,7 @@ final readonly class AmqpHandshake
         );
         $this->amqpFrameAwaiter->awaitMethod(
             0,
-            AmqpMethod::of('connection.open-ok')->spelling() . ' was awaited',
+            AmqpMethod::of('connection.open-ok')->spelling() . self::AWAITED_CONTEXT,
             AmqpMethod::of('connection.open-ok'),
         );
     }

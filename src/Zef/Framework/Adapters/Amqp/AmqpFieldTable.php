@@ -56,17 +56,15 @@ final class AmqpFieldTable
         $amqpWireWriter->shortstr($name);
 
         if (\is_bool($value)) {
-            return $amqpWireWriter->raw('t')->octet($value ? 1 : 0)->bytes();
+            $amqpWireWriter->raw('t')->octet($value ? 1 : 0);
+        } elseif (\is_int($value) && $value >= 0 && $value <= 0xFFFFFFFF) {
+            $amqpWireWriter->raw('I')->long($value);
+        } elseif (\is_int($value)) {
+            $amqpWireWriter->raw('l')->longlong($value);
+        } else {
+            $amqpWireWriter->raw('S')->longstr($value);
         }
 
-        if (\is_int($value)) {
-            if ($value >= 0 && $value <= 0xFFFFFFFF) {
-                return $amqpWireWriter->raw('I')->long($value)->bytes();
-            }
-
-            return $amqpWireWriter->raw('l')->longlong($value)->bytes();
-        }
-
-        return $amqpWireWriter->raw('S')->longstr($value)->bytes();
+        return $amqpWireWriter->bytes();
     }
 }

@@ -26,7 +26,7 @@ posix_spawn-environment failures) · archaeology 0 error-level
 findings (every fold under the 20 difficulty ceiling, the deepest
 at 19.15 -- the handshake fold -- then the corridor at 18.26 and
 the await discipline at 18.35) · scoped mutation verification over
-the family's twenty-one source files, 455 mutants, 453 killed + 1
+the family's twenty-one source files, 458 mutants, 456 killed + 1
 timeout-detected + 1 escaped (the constructor-initialisation
 twin the Redis socket carries unchanged -- see AW7), the local run
 deliberately a SUPERSET of the CI set (see AW8).
@@ -107,7 +107,7 @@ out. The deepest survivors stand at 19.15 and below.
   header, the PLAIN credentials, the negotiated tune-ok, the
   virtual host, the heartbeat skip, the stream a vanished peer
   ends, the refused engine connection naming the loopback
-  address. 162 tests / 325 assertions.
+  address. 163 tests / 326 assertions.
 - **AW6 -- the equivalent mutants the byte corridor spells.** The
   family's every `mb_` call carries the `'8bit'` encoding -- the
   encoding IS byte semantics -- so the MBString rewrites are
@@ -137,7 +137,7 @@ out. The deepest survivors stand at 19.15 and below.
   the per-test mapping the real pcov data carries, so no mutant
   can false-escape locally that the real data would have killed)
   and against the ROOT mutation book (the ignore entries the CI
-  run answers from): 455 mutants, 453 killed, 1 timeout-detected
+  run answers from): 458 mutants, 456 killed, 1 timeout-detected
   (the read-refusal's throw removed is a spin the suite
   strangles), 1 escaped -- AW7's twin. The real CI run keeps its
   own pcov coverage; the local superset's only verdict the CI set
@@ -145,6 +145,22 @@ out. The deepest survivors stand at 19.15 and below.
 
 ## The follow-ups the ledger keeps
 
+- **AW9 -- the first CI round's settle.** The round's three findings
+  and their causes: (1) the formatter's own semicolon placement on the
+  encoder's two-link chain (the CI fixer build's placement rule the
+  sandbox build spells differently -- applied verbatim); (2) SonarCloud's
+  two rule findings on the new code -- S1192 the ` was awaited` context
+  literal the three awaited-method spellings shared (now the fold's own
+  `AWAITED_CONTEXT` constant, the three context-refusal tests each
+  killing the concat mutants the constant's spelling carries) and S1142
+  the field-table entry fold's four returns (restructured to the one
+  return the rule demands, the byte-exact battery pinning every arm
+  unchanged); (3) the restructure's own new mutant surface -- the
+  elseif-chain's LogicalAnd escape answered by the negative-integer
+  refusal pin (the two branches' own bound messages the distinguisher:
+  the original answers the longlong's, the mutant the long's). The
+  local superset round closed at 458 mutants, 456 killed + 1
+  timeout-detected + AW7's twin.
 - **The store slice** (the RabbitMQ answer's second half): the
   `DeferredDeliveryStore` verbs over this wire -- the queue
   declare, the publish over the content carriage, the get-hold-ack

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Zef\Test\Adapters\Amqp;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Zef\Framework\Adapters\Amqp\AmqpFieldTable;
@@ -64,6 +65,19 @@ final class AmqpFieldTableTest extends TestCase
             "\x00\x00\x00\x0b\x01nl\x00\x00\x00\x01\x00\x00\x00\x00",
             new AmqpFieldTable()->encode(['n' => 4294967296]),
         );
+    }
+
+    public function testANegativeIntegerIsRefusedAtTheWideWidthsOwnBound(): void
+    {
+        try {
+            new AmqpFieldTable()->encode(['n' => -1]);
+            self::fail('The negative integer was not refused.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame(
+                'An AMQP longlong must sit between 0 and ' . \PHP_INT_MAX . ', got -1.',
+                $invalidArgumentException->getMessage(),
+            );
+        }
     }
 
     public function testTheZeroIntegerRidesTheWideTypeKey(): void

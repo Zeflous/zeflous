@@ -181,6 +181,7 @@ final class AmqpMethodEncoder
     {
         return new AmqpWireWriter()
             ->short($amqpMethod->classId())
-            ->short($amqpMethod->methodId());
+            ->short($amqpMethod->methodId())
+        ;
     }
 }
