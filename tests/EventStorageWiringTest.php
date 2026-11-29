@@ -290,9 +290,9 @@ final class EventStorageWiringTest extends TestCase
     {
         AmqpSocketDoubleState::reset();
         AmqpSocketDoubleState::$connectAnswer = fopen('php://memory', 'r+b');
-        $frameOnChannelZero = static fn (string $payload): string => "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
+        $frame = static fn (string $payload): string => "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
         AmqpSocketDoubleState::$readChunks = array_map(
-            $frameOnChannelZero,
+            $frame,
             [
                 "\x00\x0a\x00\x0a",
                 "\x00\x0a\x00\x1e\x00\x00\x00\x00\x00\x00\x00\x00",
