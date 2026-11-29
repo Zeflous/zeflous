@@ -522,6 +522,22 @@ final class EventDeliveryDeclarationTest extends TestCase
         self::assertSame(2.0, $declaration->timeout);
     }
 
+    public function testATrailingNewlineTimeoutSpellingRefuses(): void
+    {
+        try {
+            EventDeliveryDeclaration::fromConfig(new Config([
+                'events' => ['deferred' => ['timeout' => "2.5\n"]],
+            ]));
+            self::fail('A trailing-newline timeout spelling must refuse -- the anchor the grammar carries.');
+        } catch (ConfigException $configException) {
+            self::assertSame(
+                'The events.deferred.timeout knob must be a number or a'
+                . ' decimal-spelled string, string given.',
+                $configException->getMessage(),
+            );
+        }
+    }
+
     public function testAWrongTypedTimeoutRefuses(): void
     {
         try {

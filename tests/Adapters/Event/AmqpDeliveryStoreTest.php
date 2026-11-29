@@ -293,6 +293,31 @@ final class AmqpDeliveryStoreTest extends TestCase
         self::assertSame([], $this->writtenFrames(), 'the settled entry is the no-op the second settle answers');
     }
 
+    public function testTheWalkEndsAtTheQueuesOwnMidWalkEmpty(): void
+    {
+        $first = $this->envelope(100);
+        $second = $this->envelope(100);
+        $this->readsConstructionAnswers();
+        $this->reads(
+            $this->declareOk('zef_:pending', 3),
+            $this->getOk('zef_:pending', 1, new DeliveryEnvelopeEncoder()->encode($first)),
+            $this->getEmpty(),
+            $this->getOk('zef_:pending', 2, new DeliveryEnvelopeEncoder()->encode($second)),
+        );
+        $amqpDeliveryStore = $this->store();
+
+        $taken = $amqpDeliveryStore->takeDue(100);
+
+        self::assertSame(
+            [$first->entryId()->spelling()],
+            array_map(
+                static fn (DeliveryEnvelope $envelope): string => $envelope->entryId()->spelling(),
+                $taken,
+            ),
+            'the queue end the broker answered mid-walk ends the walk -- the bound is only the ceiling',
+        );
+    }
+
     public function testTakeDueAnswersNothingForAnEmptyQueue(): void
     {
         $this->readsConstructionAnswers();
@@ -323,6 +348,16 @@ final class AmqpDeliveryStoreTest extends TestCase
                 . ' refused: The durable delivery record is not valid JSON:'
                 . ' Syntax error.',
                 $invalidArgumentException->getMessage(),
+            );
+            self::assertSame(
+                0,
+                $invalidArgumentException->getCode(),
+                'the wrapped refusal carries the zero code whole',
+            );
+            self::assertInstanceOf(
+                InvalidArgumentException::class,
+                $invalidArgumentException->getPrevious(),
+                'the original decoder refusal rides chained beneath the wrap',
             );
         }
     }
@@ -423,12 +458,12 @@ final class AmqpDeliveryStoreTest extends TestCase
         self::assertSame(2, $frames[5]->channel());
     }
 
-    public function testTheAttributionWalkEndsAtTheQueuesOwnEnd(): void
+    public function testTheAttributionWalkEndsAtTheQueuesOwnMidWalkEmpty(): void
     {
         $entry = DeliveryEntryId::mint()->spelling();
         $this->readsConstructionAnswers();
         $this->reads(
-            $this->declareOk('zef_:attributed:App.Listener', 2),
+            $this->declareOk('zef_:attributed:App.Listener', 3),
             $this->getOk('zef_:attributed:App.Listener', 1, $entry),
             $this->getEmpty(),
             $this->commitOk(),
@@ -440,7 +475,7 @@ final class AmqpDeliveryStoreTest extends TestCase
         self::assertSame(
             1,
             $count,
-            'the walk ends at the queue end the broker answers -- the bound is only the walk ceiling',
+            'the queue end the broker answered mid-walk ends the walk -- the bound is only the ceiling',
         );
     }
 
