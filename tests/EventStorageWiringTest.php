@@ -291,7 +291,7 @@ final class EventStorageWiringTest extends TestCase
         AmqpSocketDoubleState::reset();
         AmqpSocketDoubleState::$connectAnswer = fopen('php://memory', 'r+b');
         AmqpSocketDoubleState::$readChunks = array_map(
-            self::channelZeroFrame(...),
+            $this->channelZeroFrame(...),
             [
                 "\x00\x0a\x00\x0a",
                 "\x00\x0a\x00\x1e\x00\x00\x00\x00\x00\x00\x00\x00",
@@ -302,6 +302,7 @@ final class EventStorageWiringTest extends TestCase
             AmqpSocketDoubleState::$readChunks[]
                 = "\x01" . pack('n', $channel) . pack('N', 4) . "\x00\x14\x00\x0b\xce";
         }
+
         AmqpSocketDoubleState::$readChunks[]
             = "\x01" . pack('n', 1) . pack('N', 4) . "\x00\x5a\x00\x0b\xce";
 
@@ -357,6 +358,7 @@ final class EventStorageWiringTest extends TestCase
     {
         $amqpMockServer = new AmqpMockServer();
         $amqpMockServer->start();
+
         $bootTree = $this->temporaryBootTree([
             'events.php' => '<?php return ["deferred" => ["store" => "amqp",'
                 . ' "host" => ' . var_export($amqpMockServer->host(), true) . ','
@@ -495,7 +497,7 @@ final class EventStorageWiringTest extends TestCase
      * One whole method frame on the connection's own channel -- the
      * scripted broker answer the construction's opening spells.
      */
-    private static function channelZeroFrame(string $payload): string
+    private function channelZeroFrame(string $payload): string
     {
         return "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
     }
