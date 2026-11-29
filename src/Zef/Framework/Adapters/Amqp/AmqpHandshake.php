@@ -113,29 +113,8 @@ final readonly class AmqpHandshake
             AmqpMethod::of('connection.tune'),
         );
         $amqpTune = new AmqpMethodDecoder()->connectionTune($tuneArguments);
-        $brokerFrameMax = $amqpTune->frameMax();
-
-        if ($brokerFrameMax !== 0 && $brokerFrameMax < self::FRAME_FLOOR) {
-            throw new InvalidArgumentException(
-                "The AMQP broker's frame ceiling of " . $brokerFrameMax
-                . " is below the protocol's own floor of " . self::FRAME_FLOOR
-                . ' -- the frames the wire spells could not ride it.',
-            );
-        }
-
-        $channelMax = min(
-            $amqpTune->channelMax() === 0
-                ? self::CLIENT_CHANNEL_CEILING
-                : $amqpTune->channelMax(),
-            self::CLIENT_CHANNEL_CEILING,
-        );
-        $frameMax = max(
-            self::FRAME_FLOOR,
-            min(
-                $brokerFrameMax === 0 ? self::CLIENT_FRAME_CEILING : $brokerFrameMax,
-                self::CLIENT_FRAME_CEILING,
-            ),
-        );
+        $channelMax = $this->negotiatedChannelMax($amqpTune->channelMax());
+        $frameMax = $this->negotiatedFrameMax($amqpTune->frameMax());
 
         $this->amqpFrameWriter->frame(
             new AmqpFrame(
@@ -146,6 +125,51 @@ final readonly class AmqpHandshake
         );
 
         return [$channelMax, $frameMax];
+    }
+
+    /**
+     * The channel ceiling the tune answers with -- the broker's zero
+     * spells unlimited, answered with the client's own bound, and
+     * the lower of the two always wins.
+     */
+    private function negotiatedChannelMax(int $brokerChannelMax): int
+    {
+        return min(
+            $brokerChannelMax === 0
+                ? self::CLIENT_CHANNEL_CEILING
+                : $brokerChannelMax,
+            self::CLIENT_CHANNEL_CEILING,
+        );
+    }
+
+    /**
+     * The frame ceiling the tune answers with -- a broker below the
+     * protocol's own floor refused with the floor spelled, the
+     * broker's zero answered with the client's own bound, and the
+     * protocol's own floor the answer never rides below.
+     *
+     * @return int<4096, max>
+     *
+     * @throws InvalidArgumentException when the broker's ceiling
+     *                                  sits below the protocol's own floor
+     */
+    private function negotiatedFrameMax(int $brokerFrameMax): int
+    {
+        if ($brokerFrameMax !== 0 && $brokerFrameMax < self::FRAME_FLOOR) {
+            throw new InvalidArgumentException(
+                "The AMQP broker's frame ceiling of " . $brokerFrameMax
+                . " is below the protocol's own floor of " . self::FRAME_FLOOR
+                . ' -- the frames the wire spells could not ride it.',
+            );
+        }
+
+        return max(
+            self::FRAME_FLOOR,
+            min(
+                $brokerFrameMax === 0 ? self::CLIENT_FRAME_CEILING : $brokerFrameMax,
+                self::CLIENT_FRAME_CEILING,
+            ),
+        );
     }
 
     /**

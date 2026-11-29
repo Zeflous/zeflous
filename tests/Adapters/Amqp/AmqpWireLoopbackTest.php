@@ -77,9 +77,11 @@ final class AmqpWireLoopbackTest extends TestCase
     #[Override]
     protected function tearDown(): void
     {
-        if (\is_resource($this->server)) {
-            fclose($this->server);
+        if (!\is_resource($this->server)) {
+            return;
         }
+
+        fclose($this->server);
     }
 
     public function testTheProtocolHeaderIsCarriedWholeOverTheEngineWire(): void

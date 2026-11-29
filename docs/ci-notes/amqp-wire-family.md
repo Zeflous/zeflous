@@ -161,6 +161,34 @@ out. The deepest survivors stand at 19.15 and below.
   the original answers the longlong's, the mutant the long's). The
   local superset round closed at 458 mutants, 456 killed + 1
   timeout-detected + AW7's twin.
+- **AW10 -- the second CI round's settle.** The round's two findings,
+  both downstream of the first round's own shape: the round-1 Static
+  lane died at its formatter step (the semicolon placement AW9 answers),
+  and the lane's phpcs step never ran -- so round 2 met the eight
+  findings the earlier exit had been holding: the two useless `@var`
+  annotations on the const catalogues (the native `const array`
+  declaration already spells the type the annotation repeated), the
+  bit-field fold's positive guard and its redundant parentheses (the
+  early-exit `continue` spelling with the shift chain's precedence
+  carrying the same bytes), the frame reader's multi-line `in_array`
+  guard (the PSR12 control-structure placement the family's own
+  spacing now spells), and the loopback battery's tearDown guard (the
+  same early-exit doctrine). The second finding was the archeology
+  gate's own: the handshake's `negotiate` fold spelled difficulty
+  20.36 against the config's own 20 ceiling -- the EA11a precedent
+  one more time, the negotiation's two ceiling spellings extracted
+  into their own folds (`negotiatedChannelMax` at 3.33, the
+  `negotiatedFrameMax` fold carrying its own below-floor refusal at
+  11.00, the conversation's own `negotiate` down at 9.00, every
+  expression moved verbatim -- the byte-exact battery unchanged: the
+  broker's zero spellings, the lower ceilings, the 4096 floor and the
+  4095 refusal all answer the same). The restructure's own mutant
+  surface verified by hand the superset way: ten patch variants over
+  the changed folds (the negated continue, both zero-spelling
+  inversions, both min/max swaps, the floor boundary softened, the
+  refusal guard inverted, the outer floor fold, the muted channel
+  call) -- all ten killed by the family's existing battery, no new
+  test needed.
 - **The store slice** (the RabbitMQ answer's second half): the
   `DeferredDeliveryStore` verbs over this wire -- the queue
   declare, the publish over the content carriage, the get-hold-ack

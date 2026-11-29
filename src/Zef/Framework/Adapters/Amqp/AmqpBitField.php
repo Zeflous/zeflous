@@ -35,9 +35,11 @@ final class AmqpBitField
         $octet = 0;
 
         foreach (array_values($flags) as $index => $flag) {
-            if ($flag) {
-                $octet |= 1 << (7 - $index);
+            if (!$flag) {
+                continue;
             }
+
+            $octet |= 1 << 7 - $index;
         }
 
         return \chr($octet);

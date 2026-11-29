@@ -25,8 +25,6 @@ final class AmqpMethodTest extends TestCase
     /**
      * The whole catalogue, spelled -- one row per pinned method, so
      * the walk below pins every entry the family carries.
-     *
-     * @var array<string, array{int, int}>
      */
     private const array CATALOGUE = [
         'connection.start' => [10, 10],

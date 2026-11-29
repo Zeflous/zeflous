@@ -24,8 +24,6 @@ final readonly class AmqpMethod
     /**
      * The methods the family pins -- the protocol's own spellings,
      * their class and method ids the catalogue's own values.
-     *
-     * @var array<string, array{int, int}>
      */
     private const array CATALOGUE = [
         'connection.start' => [10, 10],

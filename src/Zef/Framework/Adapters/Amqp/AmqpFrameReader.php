@@ -53,12 +53,14 @@ final class AmqpFrameReader
             mb_substr($header, 3, self::SIZE_WIDTH, '8bit'),
         );
 
-        if (!\in_array($type, [
-            AmqpFrame::TYPE_METHOD,
-            AmqpFrame::TYPE_CONTENT_HEADER,
-            AmqpFrame::TYPE_CONTENT_BODY,
-            AmqpFrame::TYPE_HEARTBEAT,
-        ], true)) {
+        if (
+            !\in_array($type, [
+                AmqpFrame::TYPE_METHOD,
+                AmqpFrame::TYPE_CONTENT_HEADER,
+                AmqpFrame::TYPE_CONTENT_BODY,
+                AmqpFrame::TYPE_HEARTBEAT,
+            ], true)
+        ) {
             throw new InvalidArgumentException(
                 'The AMQP frame is refused: the frame type ' . $type
                 . ' is not one the protocol spells (1 method, 2 content'
