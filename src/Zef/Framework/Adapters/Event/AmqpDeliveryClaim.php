@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Zef\Framework\Adapters\Event;
 
 use InvalidArgumentException;
+use Zef\Framework\Adapters\Amqp\AmqpDelivery;
 use Zef\Framework\Event\DeliveryEnvelope;
 
 /**
@@ -71,7 +72,7 @@ final readonly class AmqpDeliveryClaim
                 $this->amqpDeliveryQueues->pending(),
             );
 
-            if (!$amqpDelivery instanceof \Zef\Framework\Adapters\Amqp\AmqpDelivery) {
+            if (!$amqpDelivery instanceof AmqpDelivery) {
                 break;
             }
 

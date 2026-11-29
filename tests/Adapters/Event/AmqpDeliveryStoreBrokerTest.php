@@ -141,7 +141,11 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
             [$taken[0]->entryId()->spelling(), $taken[1]->entryId()->spelling()],
         );
         self::assertSame(2, $amqpDeliveryStore->pendingCount(), 'the holds count as pending until settled');
-        self::assertCount(2, self::$amqpMockServer->state()['held'][$this->queue('pending')] ?? [], 'the due entries are held unacked');
+        self::assertCount(
+            2,
+            self::$amqpMockServer->state()['held'][$this->queue('pending')] ?? [],
+            'the due entries are held unacked',
+        );
         self::assertSame([], self::$amqpMockServer->state()['queues'][$this->queue('pending')] ?? []);
     }
 
@@ -172,7 +176,10 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
 
         self::assertSame(
             [$due->entryId()->spelling()],
-            array_map(static fn (DeliveryEnvelope $deliveryEnvelope): string => $deliveryEnvelope->entryId()->spelling(), $taken),
+            array_map(
+                static fn (DeliveryEnvelope $deliveryEnvelope): string => $deliveryEnvelope->entryId()->spelling(),
+                $taken,
+            ),
         );
         self::assertSame(
             [new DeliveryEnvelopeEncoder()->encode($notYetDue)],
@@ -223,7 +230,11 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
         $amqpDeliveryStore->settle($this->envelope(100));
 
         self::assertSame(1, $amqpDeliveryStore->pendingCount());
-        self::assertCount(1, self::$amqpMockServer->state()['held'][$this->queue('pending')] ?? [], 'the held entry is untouched by the foreign settle');
+        self::assertCount(
+            1,
+            self::$amqpMockServer->state()['held'][$this->queue('pending')] ?? [],
+            'the held entry is untouched by the foreign settle',
+        );
     }
 
     public function testSettlingASettledEntryIsTheNoOp(): void
@@ -282,7 +293,11 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
 
         $amqpDeliveryStore->save();
 
-        self::assertSame(1, $amqpDeliveryStore->pendingCount(), 'an empty batch demands nothing -- the arithmetic admits it, the commit it would ride never runs');
+        self::assertSame(
+            1,
+            $amqpDeliveryStore->pendingCount(),
+            'an empty batch demands nothing -- the arithmetic admits it, the commit it would ride never runs',
+        );
     }
 
     public function testRequeueIsNotAnAdmission(): void
@@ -317,7 +332,10 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
 
         self::assertSame(
             [$retry->entryId()->spelling()],
-            array_map(static fn (DeliveryEnvelope $deliveryEnvelope): string => $deliveryEnvelope->entryId()->spelling(), $taken),
+            array_map(
+                static fn (DeliveryEnvelope $deliveryEnvelope): string => $deliveryEnvelope->entryId()->spelling(),
+                $taken,
+            ),
         );
     }
 
@@ -330,7 +348,11 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
         $taken = $amqpDeliveryStore->takeDue(100);
 
         self::assertSame($envelope->values()['payload'], $taken[0]->values()['payload']);
-        self::assertCount(1, self::$amqpMockServer->state()['held'][$this->queue('pending')] ?? [], 'the segmented entry is held, whole');
+        self::assertCount(
+            1,
+            self::$amqpMockServer->state()['held'][$this->queue('pending')] ?? [],
+            'the segmented entry is held, whole',
+        );
     }
 
     public function testDeadLetterWritesTheStoryOnTheEntriesOwnLane(): void
@@ -341,7 +363,14 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
         $amqpDeliveryStore->deadLetter($envelope, 'RuntimeException', 'the listener refused', 900);
 
         self::assertSame(
-            [new DeliveryEnvelopeEncoder()->encodeDeadLetter($envelope, 'RuntimeException', 'the listener refused', 900)],
+            [
+                new DeliveryEnvelopeEncoder()->encodeDeadLetter(
+                    $envelope,
+                    'RuntimeException',
+                    'the listener refused',
+                    900,
+                ),
+            ],
             self::$amqpMockServer->state()['queues'][$this->queue('dead:' . $envelope->entryId()->spelling())] ?? [],
         );
     }
@@ -373,7 +402,7 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
         self::assertSame(2, $amqpDeliveryStore->deadLettersAttributedTo($listenerIdentity));
         self::assertCount(
             3,
-            self::$amqpMockServer->state()['queues'][$this->queue('attributed:' . $listenerIdentity->spelling())] ?? [],
+            self::$amqpMockServer->state()['queues'][$this->lane('attributed', $listenerIdentity)] ?? [],
             'the at-least-once duplicate is inert to the count, but real on the book',
         );
     }
@@ -385,7 +414,8 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
         $amqpDeliveryStore->recordAttributedDeath(DeliveryEntryId::mint(), $listenerIdentity, 900);
         $amqpDeliveryStore->recordAttributedDeath(DeliveryEntryId::mint(), $listenerIdentity, 910);
 
-        $book = self::$amqpMockServer->state()['queues'][$this->queue('attributed:' . $listenerIdentity->spelling())] ?? [];
+        $attributedQueue = $this->queue('attributed:' . $listenerIdentity->spelling());
+        $book = self::$amqpMockServer->state()['queues'][$attributedQueue] ?? [];
 
         self::assertSame(2, $amqpDeliveryStore->deadLettersAttributedTo($listenerIdentity));
         self::assertSame(
@@ -420,7 +450,7 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
         self::assertTrue($amqpDeliveryStore->isListenerQuarantined($listenerIdentity));
         self::assertSame(
             ['900'],
-            self::$amqpMockServer->state()['queues'][$this->queue('quarantined:' . $listenerIdentity->spelling())] ?? [],
+            self::$amqpMockServer->state()['queues'][$this->lane('quarantined', $listenerIdentity)] ?? [],
         );
     }
 
@@ -435,7 +465,7 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
         self::assertTrue($amqpDeliveryStore->isListenerQuarantined($listenerIdentity));
         self::assertCount(
             2,
-            self::$amqpMockServer->state()['queues'][$this->queue('quarantined:' . $listenerIdentity->spelling())] ?? [],
+            self::$amqpMockServer->state()['queues'][$this->lane('quarantined', $listenerIdentity)] ?? [],
             'the duplicate sentinel is inert to the membership the count reads',
         );
     }
@@ -511,6 +541,11 @@ final class AmqpDeliveryStoreBrokerTest extends TestCase
     private function queue(string $lane): string
     {
         return $this->prefix() . ':' . $lane;
+    }
+
+    private function lane(string $lane, ListenerIdentity $listenerIdentity): string
+    {
+        return $this->queue($lane . ':' . $listenerIdentity->spelling());
     }
 
     private function envelope(int $readyAt, string $payload = 'value'): DeliveryEnvelope

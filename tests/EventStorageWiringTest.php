@@ -290,8 +290,9 @@ final class EventStorageWiringTest extends TestCase
     {
         AmqpSocketDoubleState::reset();
         AmqpSocketDoubleState::$connectAnswer = fopen('php://memory', 'r+b');
+        $frameOnChannelZero = static fn (string $payload): string => "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce";
         AmqpSocketDoubleState::$readChunks = array_map(
-            static fn (string $payload): string => "\x01" . pack('n', 0) . pack('N', mb_strlen($payload)) . $payload . "\xce",
+            $frameOnChannelZero,
             [
                 "\x00\x0a\x00\x0a",
                 "\x00\x0a\x00\x1e\x00\x00\x00\x00\x00\x00\x00\x00",
@@ -321,7 +322,11 @@ final class EventStorageWiringTest extends TestCase
             self::assertInstanceOf(AmqpDeliveryStore::class, $store);
 
             $startOk = AmqpSocketDoubleState::$writtenChunks[1];
-            self::assertStringContainsString("\x00app\x00secret", $startOk, 'the declared credentials ride the PLAIN introduction');
+            self::assertStringContainsString(
+                "\x00app\x00secret",
+                $startOk,
+                'the declared credentials ride the PLAIN introduction',
+            );
             $open = AmqpSocketDoubleState::$writtenChunks[3];
             self::assertStringContainsString('/prod', $open, 'the declared virtual host rides the connection opening');
         } finally {

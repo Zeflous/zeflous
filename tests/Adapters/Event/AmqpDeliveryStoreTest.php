@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Zef\Framework\Adapters\Amqp\AmqpAddress;
 use Zef\Framework\Adapters\Amqp\AmqpFrame;
+use Zef\Framework\Adapters\Amqp\AmqpUnpack;
 use Zef\Framework\Adapters\Event\AmqpDeliveryAck;
 use Zef\Framework\Adapters\Event\AmqpDeliveryAdmission;
 use Zef\Framework\Adapters\Event\AmqpDeliveryAttribution;
@@ -30,6 +31,8 @@ use Zef\Framework\Adapters\Event\AmqpQueueDeclaration;
 use Zef\Framework\Event\DeliveryEntryId;
 use Zef\Framework\Event\DeliveryEnvelope;
 use Zef\Framework\Event\DeliveryEnvelopeEncoder;
+use Zef\Framework\Event\DrainOutcome;
+use Zef\Framework\Event\DrainTrace;
 use Zef\Framework\Event\EventName;
 use Zef\Framework\Event\ListenerIdentity;
 use Zef\Test\Support\Adapters\Amqp\AmqpSocketDoubleState;
@@ -434,7 +437,11 @@ final class AmqpDeliveryStoreTest extends TestCase
 
         $count = $amqpDeliveryStore->deadLettersAttributedTo(new ListenerIdentity('App.Listener'));
 
-        self::assertSame(1, $count, 'the walk ends at the queue end the broker answers -- the bound is only the walk ceiling');
+        self::assertSame(
+            1,
+            $count,
+            'the walk ends at the queue end the broker answers -- the bound is only the walk ceiling',
+        );
     }
 
     public function testTheAttributionCountIsDistinctAndRestores(): void
@@ -530,9 +537,9 @@ final class AmqpDeliveryStoreTest extends TestCase
         AmqpSocketDoubleState::$writtenChunks = [];
 
         $amqpDeliveryStore->recordDrainOutcome(
-            \Zef\Framework\Event\DrainTrace::fromOutcome(
+            DrainTrace::fromOutcome(
                 900,
-                new \Zef\Framework\Event\DrainOutcome(3, 1, 1, 1, 4),
+                new DrainOutcome(3, 1, 1, 1, 4),
             ),
         );
 
@@ -567,7 +574,12 @@ final class AmqpDeliveryStoreTest extends TestCase
     {
         $this->readsConstructionAnswers();
         $envelope = $this->envelope(100);
-        $oldStory = new DeliveryEnvelopeEncoder()->encodeDeadLetter($envelope, 'RuntimeException', 'the old story', 850);
+        $oldStory = new DeliveryEnvelopeEncoder()->encodeDeadLetter(
+            $envelope,
+            'RuntimeException',
+            'the old story',
+            850,
+        );
         $this->reads(
             $this->declareOk('zef_:dead:' . $envelope->entryId()->spelling(), 2),
             $this->getOk('zef_:dead:' . $envelope->entryId()->spelling(), 4, $oldStory),
@@ -580,7 +592,11 @@ final class AmqpDeliveryStoreTest extends TestCase
         $amqpDeliveryStore->deadLetter($envelope, 'RuntimeException', 'the new story', 900);
 
         $frames = $this->writtenFrames();
-        self::assertCount(8, $frames, 'declare, the two gets the bound spelled, the story carriage, the commit, the ack');
+        self::assertCount(
+            8,
+            $frames,
+            'declare, the two gets the bound spelled, the story carriage, the commit, the ack',
+        );
         self::assertSame('basic.ack', $frames[7]->method()->spelling(), 'the walk finished the held original it read');
     }
 
@@ -728,7 +744,13 @@ final class AmqpDeliveryStoreTest extends TestCase
      */
     private function contentHeaderFrame(int $channel, int $bodySize): string
     {
-        return $this->typedFrame(2, $channel, pack('n', 60) . pack('n', 0) . pack('J', $bodySize) . pack('n', 0x1000) . "\x02");
+        $properties = pack('n', 0x1000) . "\x02";
+
+        return $this->typedFrame(
+            2,
+            $channel,
+            pack('n', 60) . pack('n', 0) . pack('J', $bodySize) . $properties,
+        );
     }
 
     /**
@@ -760,11 +782,11 @@ final class AmqpDeliveryStoreTest extends TestCase
         foreach (AmqpSocketDoubleState::$writtenChunks as $chunk) {
             $frames[] = new AmqpFrame(
                 \ord($chunk[0]),
-                \Zef\Framework\Adapters\Amqp\AmqpUnpack::integer('n', mb_substr($chunk, 1, 2, '8bit')),
+                AmqpUnpack::integer('n', mb_substr($chunk, 1, 2, '8bit')),
                 mb_substr(
                     $chunk,
                     7,
-                    \Zef\Framework\Adapters\Amqp\AmqpUnpack::integer('N', mb_substr($chunk, 3, 4, '8bit')),
+                    AmqpUnpack::integer('N', mb_substr($chunk, 3, 4, '8bit')),
                     '8bit',
                 ),
             );

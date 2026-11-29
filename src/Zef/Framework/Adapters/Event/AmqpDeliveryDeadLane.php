@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Zef\Framework\Adapters\Event;
 
 use InvalidArgumentException;
+use Zef\Framework\Adapters\Amqp\AmqpDelivery;
 use Zef\Framework\Event\DeliveryEnvelope;
 use Zef\Framework\Event\DeliveryEnvelopeEncoder;
 
@@ -57,7 +58,7 @@ final readonly class AmqpDeliveryDeadLane
         for ($walked = 0; $walked < $walkBound; ++$walked) {
             $amqpDelivery = $this->amqpDeliveryGet->next($deadQueue);
 
-            if (!$amqpDelivery instanceof \Zef\Framework\Adapters\Amqp\AmqpDelivery) {
+            if (!$amqpDelivery instanceof AmqpDelivery) {
                 break;
             }
 

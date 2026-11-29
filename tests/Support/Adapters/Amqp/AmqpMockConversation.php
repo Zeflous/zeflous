@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Zef\Test\Support\Adapters\Amqp;
 
+use Zef\Framework\Adapters\Amqp\AmqpUnpack;
+
 /**
  * The AMQP mock broker's one conversation: the dispatch every
  * frame the client carries answers, over the model's own truth
@@ -173,9 +175,13 @@ final class AmqpMockConversation
             return;
         }
 
-        if ($classId === 60 && $methodId === 80) {
-            $this->amqpMockBroker->release(\Zef\Framework\Adapters\Amqp\AmqpUnpack::integer('J', mb_substr($arguments, 0, 8, '8bit')));
+        if ($classId !== 60 || $methodId !== 80) {
+            return;
         }
+
+        $this->amqpMockBroker->release(
+            AmqpUnpack::integer('J', mb_substr($arguments, 0, 8, '8bit')),
+        );
     }
 
     /**
@@ -188,7 +194,7 @@ final class AmqpMockConversation
             return;
         }
 
-        $this->publishing[1] = \Zef\Framework\Adapters\Amqp\AmqpUnpack::integer('J', mb_substr($payload, 4, 8, '8bit'));
+        $this->publishing[1] = AmqpUnpack::integer('J', mb_substr($payload, 4, 8, '8bit'));
     }
 
     /**
