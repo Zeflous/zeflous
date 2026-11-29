@@ -414,6 +414,12 @@ final readonly class FrameworkDefaults
                     'connection' => '',
                     'prefix' => EventDeliveryDeclaration::DEFAULT_PREFIX,
                     'claim_timeout' => EventDeliveryDeclaration::DEFAULT_CLAIM_TIMEOUT,
+                    'host' => EventDeliveryDeclaration::DEFAULT_HOST,
+                    'port' => EventDeliveryDeclaration::DEFAULT_PORT,
+                    'timeout' => EventDeliveryDeclaration::DEFAULT_TIMEOUT,
+                    'username' => EventDeliveryDeclaration::DEFAULT_USERNAME,
+                    'password' => EventDeliveryDeclaration::DEFAULT_PASSWORD,
+                    'virtual_host' => EventDeliveryDeclaration::DEFAULT_VIRTUAL_HOST,
                 ],
             ],
             'uploads' => [

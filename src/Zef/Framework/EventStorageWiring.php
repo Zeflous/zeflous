@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Zef\Framework;
 
+use Zef\Framework\Adapters\Amqp\AmqpAddress;
+use Zef\Framework\Adapters\Event\AmqpDeliveryStore;
 use Zef\Framework\Adapters\Event\FileDeliveryStore;
 use Zef\Framework\Adapters\Event\PdoDeliveryStore;
 use Zef\Framework\Config\Config;
@@ -72,15 +74,17 @@ final readonly class EventStorageWiring
     /**
      * Answers the wired default store from the frozen repository:
      * the `file` word's filesystem answer over the address the
-     * declaration and the route map spell together, or the
-     * `database` word's answer over the named connection the
-     * declaration spells -- the two cross-process answers the port
+     * declaration and the route map spell together, the `database`
+     * word's answer over the named connection the declaration
+     * spells, or the `amqp` word's RabbitMQ answer over the broker
+     * address the declaration spells -- the three answers the port
      * names, each composed from its own word.
      *
      * @throws ConfigException when the declaration is silent or
      *                         malformed, the `file` word is spelled without an address to
      *                         compose over, the `database` word's connection is not declared,
-     *                         or the storage map the derivation reads is malformed
+     *                         the `amqp` word's broker refuses the connection, or the
+     *                         storage map the derivation reads is malformed
      */
     public static function store(Config $config): DeferredDeliveryStore
     {
@@ -90,7 +94,8 @@ final readonly class EventStorageWiring
             throw new ConfigException(
                 'The events.deferred.store wired default is not declared:'
                 . " spell a store word ('" . EventDeliveryStores::FILE . "', '"
-                . EventDeliveryStores::DATABASE . "') or compose the durable"
+                . EventDeliveryStores::DATABASE . "', '" . EventDeliveryStores::AMQP
+                . "') or compose the durable"
                 . ' arm over your own DeferredDeliveryStore.',
             );
         }
@@ -104,6 +109,21 @@ final readonly class EventStorageWiring
                 ),
                 $eventDeliveryDeclaration->capacity,
                 $eventDeliveryDeclaration->claimTimeout,
+                $eventDeliveryDeclaration->prefix,
+            );
+        }
+
+        if ($eventDeliveryDeclaration->store === EventDeliveryStores::AMQP) {
+            return new AmqpDeliveryStore(
+                new AmqpAddress(
+                    $eventDeliveryDeclaration->host,
+                    $eventDeliveryDeclaration->port,
+                    $eventDeliveryDeclaration->timeout,
+                ),
+                $eventDeliveryDeclaration->username,
+                $eventDeliveryDeclaration->password,
+                $eventDeliveryDeclaration->virtualHost,
+                $eventDeliveryDeclaration->capacity,
                 $eventDeliveryDeclaration->prefix,
             );
         }

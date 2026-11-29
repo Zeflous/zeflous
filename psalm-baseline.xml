@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <files psalm-version="6.19.2@fa716e443b23e6fa35bf58907e67ca692ec3c00a">
-  <file src="tests/Support/Tooling/DeclaredCommands.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$resolvedConfigDirectory]]></code>
-    </ArgumentTypeCoercion>
-  </file>
   <file src="src/Contracts/Psr/Http/Message/MessageInterface.php">
     <PossiblyUnusedMethod>
       <code><![CDATA[withProtocolVersion]]></code>
@@ -92,77 +87,26 @@
       <code><![CDATA[notice]]></code>
     </PossiblyUnusedMethod>
   </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpAddress.php">
-    <PossiblyUnusedMethod>
-      <code><![CDATA[__construct]]></code>
-    </PossiblyUnusedMethod>
-  </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpContentHeader.php">
-    <UnusedClass>
-      <code><![CDATA[AmqpContentHeader]]></code>
-    </UnusedClass>
-  </file>
   <file src="src/Zef/Framework/Adapters/Amqp/AmqpDeclareOk.php">
     <PossiblyUnusedMethod>
       <code><![CDATA[consumerCount]]></code>
-      <code><![CDATA[messageCount]]></code>
       <code><![CDATA[queue]]></code>
     </PossiblyUnusedMethod>
   </file>
   <file src="src/Zef/Framework/Adapters/Amqp/AmqpDelivery.php">
-    <UnusedClass>
-      <code><![CDATA[AmqpDelivery]]></code>
-    </UnusedClass>
-  </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpFrameAwaiter.php">
     <PossiblyUnusedMethod>
-      <code><![CDATA[__construct]]></code>
-    </PossiblyUnusedMethod>
-  </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpFrameReader.php">
-    <PossiblyUnusedMethod>
-      <code><![CDATA[__construct]]></code>
-    </PossiblyUnusedMethod>
-  </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpFrameWriter.php">
-    <PossiblyUnusedMethod>
-      <code><![CDATA[__construct]]></code>
+      <code><![CDATA[redelivered]]></code>
     </PossiblyUnusedMethod>
   </file>
   <file src="src/Zef/Framework/Adapters/Amqp/AmqpGetOk.php">
     <PossiblyUnusedMethod>
-      <code><![CDATA[deliveryTag]]></code>
       <code><![CDATA[exchange]]></code>
       <code><![CDATA[messageCount]]></code>
-      <code><![CDATA[redelivered]]></code>
       <code><![CDATA[routingKey]]></code>
-    </PossiblyUnusedMethod>
-  </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpHandshake.php">
-    <UnusedClass>
-      <code><![CDATA[AmqpHandshake]]></code>
-    </UnusedClass>
-  </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpMethodDecoder.php">
-    <PossiblyUnusedMethod>
-      <code><![CDATA[basicGetOk]]></code>
-      <code><![CDATA[queueDeclareOk]]></code>
-    </PossiblyUnusedMethod>
-  </file>
-  <file src="src/Zef/Framework/Adapters/Amqp/AmqpMethodEncoder.php">
-    <PossiblyUnusedMethod>
-      <code><![CDATA[basicAck]]></code>
-      <code><![CDATA[basicGet]]></code>
-      <code><![CDATA[basicPublish]]></code>
-      <code><![CDATA[channelOpen]]></code>
-      <code><![CDATA[queueDeclare]]></code>
-      <code><![CDATA[txCommit]]></code>
-      <code><![CDATA[txSelect]]></code>
     </PossiblyUnusedMethod>
   </file>
   <file src="src/Zef/Framework/Adapters/Amqp/AmqpSocket.php">
     <PossiblyUnusedMethod>
-      <code><![CDATA[__construct]]></code>
       <code><![CDATA[close]]></code>
     </PossiblyUnusedMethod>
   </file>
@@ -228,17 +172,17 @@
       <code><![CDATA[$type]]></code>
     </ArgumentTypeCoercion>
   </file>
-  <file src="src/Zef/Framework/Container/Autowiring/AutowireValueMaterialisations.php">
-    <MixedAssignment>
-      <code><![CDATA[$value]]></code>
-    </MixedAssignment>
-  </file>
   <file src="src/Zef/Framework/Container/Autowiring/AutowireResult.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$generated]]></code>
       <code><![CDATA[$reused]]></code>
       <code><![CDATA[$values]]></code>
     </PossiblyUnusedProperty>
+  </file>
+  <file src="src/Zef/Framework/Container/Autowiring/AutowireValueMaterialisations.php">
+    <MixedAssignment>
+      <code><![CDATA[$value]]></code>
+    </MixedAssignment>
   </file>
   <file src="src/Zef/Framework/Container/Autowiring/Inject.php">
     <PossiblyUnusedMethod>
@@ -314,10 +258,13 @@
       <code><![CDATA[around]]></code>
       <code><![CDATA[isOpen]]></code>
     </PossiblyUnusedMethod>
-    <!-- The holder's two verbs are consumed by the tests and the boot
-         registrations (database.ambient, the wiring fold's callers), both
-         outside Psalm's projectFiles: the same ledger position every
-         service-identity class whose consumers live in tests holds. -->
+  </file>
+  <file src="src/Zef/Framework/Database/ColumnSchema.php">
+    <PossiblyUnusedProperty>
+      <code><![CDATA[$default]]></code>
+      <code><![CDATA[$nullable]]></code>
+      <code><![CDATA[$primaryKeyPosition]]></code>
+    </PossiblyUnusedProperty>
   </file>
   <file src="src/Zef/Framework/Database/ConditionBetween.php">
     <UnusedClass>
@@ -349,13 +296,6 @@
       <code><![CDATA[ConditionNot]]></code>
     </UnusedClass>
   </file>
-  <file src="src/Zef/Framework/Database/ColumnSchema.php">
-    <PossiblyUnusedProperty>
-      <code><![CDATA[$default]]></code>
-      <code><![CDATA[$nullable]]></code>
-      <code><![CDATA[$primaryKeyPosition]]></code>
-    </PossiblyUnusedProperty>
-  </file>
   <file src="src/Zef/Framework/Database/ForeignKeySchema.php">
     <PossiblyUnusedProperty>
       <code><![CDATA[$columns]]></code>
@@ -369,24 +309,6 @@
       <code><![CDATA[$columns]]></code>
       <code><![CDATA[$name]]></code>
       <code><![CDATA[$unique]]></code>
-    </PossiblyUnusedProperty>
-  </file>
-  <file src="src/Zef/Framework/Database/TypeMapDecode.php">
-    <MixedAssignment>
-      <code><![CDATA[$value]]></code>
-      <code><![CDATA[$decoded[$column]]]></code>
-    </MixedAssignment>
-  </file>
-  <file src="src/Zef/Framework/Database/TypeMapEncode.php">
-    <MixedAssignment>
-      <code><![CDATA[$value]]></code>
-    </MixedAssignment>
-  </file>
-  <file src="src/Zef/Framework/Database/TableSchema.php">
-    <PossiblyUnusedProperty>
-      <code><![CDATA[$foreignKeys]]></code>
-      <code><![CDATA[$indexes]]></code>
-      <code><![CDATA[$name]]></code>
     </PossiblyUnusedProperty>
   </file>
   <file src="src/Zef/Framework/Database/Migrator.php">
@@ -422,15 +344,29 @@
       <code><![CDATA[update]]></code>
     </PossiblyUnusedMethod>
   </file>
+  <file src="src/Zef/Framework/Database/TableSchema.php">
+    <PossiblyUnusedProperty>
+      <code><![CDATA[$foreignKeys]]></code>
+      <code><![CDATA[$indexes]]></code>
+      <code><![CDATA[$name]]></code>
+    </PossiblyUnusedProperty>
+  </file>
   <file src="src/Zef/Framework/Database/TransactionManagerInterface.php">
     <PossiblyUnusedMethod>
       <code><![CDATA[afterCommit]]></code>
       <code><![CDATA[level]]></code>
     </PossiblyUnusedMethod>
-    <!-- inTransaction + withTransaction left this ledger with the ambient
-         holder's landing: its delegation and bracket are the first
-         src-side consumers of the two verbs, so the entries went stale
-         and were removed (the UnusedBaselineEntry gate's instruction). -->
+  </file>
+  <file src="src/Zef/Framework/Database/TypeMapDecode.php">
+    <MixedAssignment>
+      <code><![CDATA[$decoded[$column]]]></code>
+      <code><![CDATA[$value]]></code>
+    </MixedAssignment>
+  </file>
+  <file src="src/Zef/Framework/Database/TypeMapEncode.php">
+    <MixedAssignment>
+      <code><![CDATA[$value]]></code>
+    </MixedAssignment>
   </file>
   <file src="src/Zef/Framework/Database/UnitOfWork.php">
     <PossiblyUnusedMethod>
@@ -507,13 +443,13 @@
   </file>
   <file src="src/Zef/Framework/Event/EventDispatcher.php">
     <PossiblyUnusedMethod>
-      <code><![CDATA[subscribeWildcard]]></code>
-      <code><![CDATA[unsubscribeWildcard]]></code>
-      <code><![CDATA[unsubscribe]]></code>
-      <code><![CDATA[dispatch]]></code>
       <code><![CDATA[deferredDelivery]]></code>
+      <code><![CDATA[dispatch]]></code>
       <code><![CDATA[durableDelivery]]></code>
+      <code><![CDATA[subscribeWildcard]]></code>
       <code><![CDATA[transactionalDelivery]]></code>
+      <code><![CDATA[unsubscribe]]></code>
+      <code><![CDATA[unsubscribeWildcard]]></code>
     </PossiblyUnusedMethod>
   </file>
   <file src="src/Zef/Framework/Event/EventPattern.php">
@@ -645,11 +581,6 @@
       <code><![CDATA[non-empty-string]]></code>
     </MoreSpecificReturnType>
   </file>
-  <file src="src/Zef/Framework/Http/SlowRequestMiddleware.php">
-    <MixedAssignment>
-      <code><![CDATA[$stampNs]]></code>
-    </MixedAssignment>
-  </file>
   <file src="src/Zef/Framework/Http/SessionState.php">
     <PossiblyUnusedMethod>
       <code><![CDATA[destroy]]></code>
@@ -658,6 +589,11 @@
       <code><![CDATA[set]]></code>
       <code><![CDATA[value]]></code>
     </PossiblyUnusedMethod>
+  </file>
+  <file src="src/Zef/Framework/Http/SlowRequestMiddleware.php">
+    <MixedAssignment>
+      <code><![CDATA[$stampNs]]></code>
+    </MixedAssignment>
   </file>
   <file src="src/Zef/Framework/Http/TextBody.php">
     <PossiblyUnusedProperty>
@@ -755,11 +691,6 @@
       <code><![CDATA[spans]]></code>
     </PossiblyUnusedMethod>
   </file>
-  <file src="src/Zef/Framework/Telemetry/NoopTracer.php">
-    <UnusedClass>
-      <code><![CDATA[NoopTracer]]></code>
-    </UnusedClass>
-  </file>
   <file src="src/Zef/Framework/Telemetry/LogExporterInterface.php">
     <PossiblyUnusedMethod>
       <code><![CDATA[exportLogs]]></code>
@@ -776,6 +707,11 @@
       <code><![CDATA[exportMetrics]]></code>
       <code><![CDATA[shutdown]]></code>
     </PossiblyUnusedMethod>
+  </file>
+  <file src="src/Zef/Framework/Telemetry/NoopTracer.php">
+    <UnusedClass>
+      <code><![CDATA[NoopTracer]]></code>
+    </UnusedClass>
   </file>
   <file src="src/Zef/Framework/Telemetry/SpanData.php">
     <PossiblyUnusedMethod>
@@ -798,10 +734,25 @@
       <code><![CDATA[inject]]></code>
     </PossiblyUnusedMethod>
   </file>
+  <file src="tests/Support/Tooling/CliList.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$resolved]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+  <file src="tests/Support/Tooling/ContainerInventory.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$resolved]]></code>
+    </ArgumentTypeCoercion>
+  </file>
   <file src="tests/Support/Tooling/CoverageReport.php">
     <TypeDoesNotContainType>
       <code><![CDATA[isset($project->metrics)]]></code>
     </TypeDoesNotContainType>
+  </file>
+  <file src="tests/Support/Tooling/DeclaredCommands.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$resolvedConfigDirectory]]></code>
+    </ArgumentTypeCoercion>
   </file>
   <file src="tests/Support/Tooling/DuplicationReport.php">
     <RedundantCondition>
@@ -812,6 +763,29 @@
       <code><![CDATA[[]]]></code>
       <code><![CDATA[[]]]></code>
     </TypeDoesNotContainType>
+  </file>
+  <file src="tests/Support/Tooling/ErrorsReplay.php">
+    <MixedAssignment>
+      <code><![CDATA[$body]]></code>
+      <code><![CDATA[$bodyReplayable]]></code>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$rawMethod]]></code>
+      <code><![CDATA[$requestPath]]></code>
+      <code><![CDATA[$storedHeaders]]></code>
+      <code><![CDATA[$value]]></code>
+    </MixedAssignment>
+    <MixedOperand>
+      <code><![CDATA[$query]]></code>
+      <code><![CDATA[$requestPath]]></code>
+    </MixedOperand>
+  </file>
+  <file src="tests/Support/Tooling/ErrorsReport.php">
+    <MixedAssignment>
+      <code><![CDATA[$storedClass]]></code>
+      <code><![CDATA[$storedCode]]></code>
+      <code><![CDATA[$storedContext]]></code>
+      <code><![CDATA[$storedLevel]]></code>
+    </MixedAssignment>
   </file>
   <file src="tests/Support/Tooling/GateResult.php">
     <PossiblyUnusedMethod>
@@ -828,65 +802,21 @@
   </file>
   <file src="tests/Support/Tooling/HttpInspection.php">
     <ArgumentTypeCoercion>
-      <code><![CDATA[$resolvedConfigDirectory]]></code>
+      <code><![CDATA[$headerPairs]]></code>
       <code><![CDATA[$method]]></code>
       <code><![CDATA[$path]]></code>
-      <code><![CDATA[$headerPairs]]></code>
-    </ArgumentTypeCoercion>
-  </file>
-  <file src="tests/Support/Tooling/CliList.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$resolved]]></code>
-    </ArgumentTypeCoercion>
-  </file>
-  <file src="tests/Support/Tooling/ContainerInventory.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$resolved]]></code>
-    </ArgumentTypeCoercion>
-  </file>
-  <file src="tests/Support/Tooling/RouteInspection.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$resolved]]></code>
-    </ArgumentTypeCoercion>
-  </file>
-  <file src="tests/Support/Tooling/RouteExport.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$resolved]]></code>
-      <code><![CDATA[$resolved]]></code>
-    </ArgumentTypeCoercion>
-  </file>
-  <file src="tests/Support/Tooling/Migrations.php">
-    <ArgumentTypeCoercion>
       <code><![CDATA[$resolvedConfigDirectory]]></code>
     </ArgumentTypeCoercion>
-  </file>
-  <file src="tests/Support/Tooling/ErrorsReplay.php">
-    <MixedAssignment>
-      <code><![CDATA[$rawMethod]]></code>
-      <code><![CDATA[$requestPath]]></code>
-      <code><![CDATA[$query]]></code>
-      <code><![CDATA[$body]]></code>
-      <code><![CDATA[$bodyReplayable]]></code>
-      <code><![CDATA[$storedHeaders]]></code>
-      <code><![CDATA[$value]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$requestPath]]></code>
-      <code><![CDATA[$query]]></code>
-    </MixedOperand>
-  </file>
-  <file src="tests/Support/Tooling/ErrorsReport.php">
-    <MixedAssignment>
-      <code><![CDATA[$storedContext]]></code>
-      <code><![CDATA[$storedLevel]]></code>
-      <code><![CDATA[$storedCode]]></code>
-      <code><![CDATA[$storedClass]]></code>
-    </MixedAssignment>
   </file>
   <file src="tests/Support/Tooling/MessReport.php">
     <MixedAssignment>
       <code><![CDATA[$fileViolation]]></code>
     </MixedAssignment>
+  </file>
+  <file src="tests/Support/Tooling/Migrations.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$resolvedConfigDirectory]]></code>
+    </ArgumentTypeCoercion>
   </file>
   <file src="tests/Support/Tooling/ReviewThread.php">
     <PossiblyUnusedProperty>
@@ -902,5 +832,16 @@
     <UnusedClass>
       <code><![CDATA[ReviewThreadResolver]]></code>
     </UnusedClass>
+  </file>
+  <file src="tests/Support/Tooling/RouteExport.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$resolved]]></code>
+      <code><![CDATA[$resolved]]></code>
+    </ArgumentTypeCoercion>
+  </file>
+  <file src="tests/Support/Tooling/RouteInspection.php">
+    <ArgumentTypeCoercion>
+      <code><![CDATA[$resolved]]></code>
+    </ArgumentTypeCoercion>
   </file>
 </files>

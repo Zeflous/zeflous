@@ -963,7 +963,22 @@
                 "Zef\\Framework\\Adapters\\Amqp\\AmqpWireReader::__construct",
                 "Zef\\Framework\\Adapters\\Amqp\\AmqpWireReader::next",
                 "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::shortstr",
-                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::longstr"
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::longstr",
+                // The AMQP delivery store's content carriage: the same
+                // '8bit' byte-semantics class the wire family's corridor
+                // spells above, carried onto the store's own folds -- the
+                // body's length arithmetic in the reading half and the
+                // record's segmentation in the writing half both count and
+                // cut opaque record bytes, so the strlen/substr rewrites
+                // answer the same counts and cut the same slices for every
+                // possible input (verified by running the whole scoped
+                // battery under the manually applied mutations -- 51 tests
+                // pass, the 260-kilobyte segmentation pin included).
+                // These ignores are scoped to the carriage's own methods,
+                // one per fold the byte corridor spells.
+                "Zef\\Framework\\Adapters\\Event\\AmqpDeliveryContent::body",
+                "Zef\\Framework\\Adapters\\Event\\AmqpDeliveryPublish::carry",
+                "Zef\\Framework\\Adapters\\Event\\AmqpDeliveryPublish::segments"
             ],
             "ignoreSourceCodeByRegex": [
                 "\\$method = mb_strtoupper\\(\\$request->getMethod\\(\\)\\);",

@@ -80,7 +80,7 @@ final class EventStorageWiringTest extends TestCase
         } catch (ConfigException $configException) {
             self::assertSame(
                 'The events.deferred.store wired default is not declared:'
-                . " spell a store word ('file', 'database') or compose"
+                . " spell a store word ('file', 'database', 'amqp') or compose"
                 . ' the durable arm over your own DeferredDeliveryStore.',
                 $configException->getMessage(),
             );
@@ -345,7 +345,7 @@ final class EventStorageWiringTest extends TestCase
         } catch (ConfigException $configException) {
             self::assertSame(
                 'The events.deferred.store wired default is not declared:'
-                . " spell a store word ('file', 'database') or compose"
+                . " spell a store word ('file', 'database', 'amqp') or compose"
                 . ' the durable arm over your own DeferredDeliveryStore.',
                 $configException->getMessage(),
             );
