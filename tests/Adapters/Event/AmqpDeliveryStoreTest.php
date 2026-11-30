@@ -311,7 +311,7 @@ final class AmqpDeliveryStoreTest extends TestCase
         self::assertSame(
             [$first->entryId()->spelling()],
             array_map(
-                static fn (DeliveryEnvelope $envelope): string => $envelope->entryId()->spelling(),
+                static fn (DeliveryEnvelope $deliveryEnvelope): string => $deliveryEnvelope->entryId()->spelling(),
                 $taken,
             ),
             'the queue end the broker answered mid-walk ends the walk -- the bound is only the ceiling',
