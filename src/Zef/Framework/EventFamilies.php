@@ -26,7 +26,9 @@ use Zef\Framework\Config\ConfigException;
  * finds already guards the map for every boot that resolves a
  * family through it -- the `listen` family (the wired dispatcher's
  * declaration table, the module system's event extension point's
- * joined key) is the family that joined.
+ * joined key) and the `outbox` family (the transactional arm's
+ * own wired default, KDD-TO9's first named follow-up landed with
+ * the relay worker loop slice) are the families that joined.
  */
 final class EventFamilies
 {
@@ -34,7 +36,7 @@ final class EventFamilies
      * The legitimate children of the `events` map, in landing
      * order.
      */
-    private const array FAMILIES = ['deferred', 'listen'];
+    private const array FAMILIES = ['deferred', 'listen', 'outbox'];
 
     /**
      * Reads one family's subtree out of the merged `events` map.

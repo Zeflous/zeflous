@@ -18,6 +18,7 @@ use Zef\Framework\Config\Routing\RoutingRuntime;
 use Zef\Framework\Container\Aot\ContainerAotCache;
 use Zef\Framework\Database\UnitOfWork;
 use Zef\Framework\DatabaseWiring;
+use Zef\Framework\EventOutboxWiring;
 use Zef\Framework\EventStorageWiring;
 use Zef\Framework\FrameworkDefaults;
 use Zef\Framework\Health\HealthChecker;
@@ -192,6 +193,13 @@ final class ApplicationBootstrapperTest extends TestCase
                 ],
                 'events.deferred.store' => [
                     'factory' => EventStorageWiring::class . '::store',
+                    'arguments' => [
+                        ['service' => FrameworkDefaults::CONFIG_SERVICE],
+                    ],
+                    'lifetime' => 'transient',
+                ],
+                'events.outbox.store' => [
+                    'factory' => EventOutboxWiring::class . '::store',
                     'arguments' => [
                         ['service' => FrameworkDefaults::CONFIG_SERVICE],
                     ],

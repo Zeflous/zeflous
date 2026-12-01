@@ -101,7 +101,15 @@ use Zef\Framework\Middleware\TracingFactory;
  * registration is deliberately TRANSIENT, because the singleton
  * warmer would eagerly resolve a shared lifetime and the wired
  * default's silent knob is the refusal that must fire only at the
- * host's own ask, never at the boot. The uploads family joins
+ * host's own ask, never at the boot. The transactional arm's
+ * outbox joins the family's own catalogue the same way
+ * (`events.outbox.store`, the registration over the
+ * `EventOutboxWiring` fold, its knobs under the same `events`
+ * key's `outbox` family) -- with the same transient,
+ * never-at-the-boot posture the family planted: the silent store
+ * word is the opt-in the host's own declaration spells, and the
+ * wiring's same-connection demand reads the delivery family's
+ * declaration only at the host's ask. The uploads family joins
  * the catalogue the same way the events family did -- the
  * `uploads` lane's first writer (`uploads.store`, the
  * registration over the `UploadsStorageWiring` fold, its knobs
@@ -421,6 +429,12 @@ final readonly class FrameworkDefaults
                     'password' => EventDeliveryDeclaration::DEFAULT_PASSWORD,
                     'virtual_host' => EventDeliveryDeclaration::DEFAULT_VIRTUAL_HOST,
                 ],
+                'outbox' => [
+                    'store' => '',
+                    'connection' => '',
+                    'capacity' => EventOutboxDeclaration::DEFAULT_CAPACITY,
+                    'prefix' => EventOutboxDeclaration::DEFAULT_PREFIX,
+                ],
             ],
             'uploads' => [
                 'path' => '',
@@ -576,6 +590,13 @@ final readonly class FrameworkDefaults
             ],
             'events.deferred.store' => [
                 'factory' => EventStorageWiring::class . self::STORE_FACTORY_ENTRY,
+                'arguments' => [
+                    ['service' => self::CONFIG_SERVICE],
+                ],
+                'lifetime' => 'transient',
+            ],
+            'events.outbox.store' => [
+                'factory' => EventOutboxWiring::class . self::STORE_FACTORY_ENTRY,
                 'arguments' => [
                     ['service' => self::CONFIG_SERVICE],
                 ],

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 /*
  * The events family's configuration file: everything under this key
- * is the `events` map the framework's wired default reads -- the
- * durable event delivery arm's declaration surface.
+ * is the `events` map the framework's wired defaults read -- the
+ * durable event delivery arm's and the transactional outbox arm's
+ * declaration surfaces.
  *
  * The deferred delivery family
  * ----------------------------
@@ -134,6 +135,74 @@ declare(strict_types=1);
  * the `EventDispatcher::durableDelivery()` seam -- a knob without
  * a reader is a dead key, and the module system's own events
  * reader is the named future that may widen this block.
+ *
+ * The transactional outbox family
+ * -------------------------------
+ *
+ *   'store'                     (string, default '')
+ *       The transactional arm's wired default store word over the
+ *       outbox port (`OutboxStore`): '' (the shipped default -- no
+ *       wired default is declared, the transactional arm stays
+ *       opt-in and a host composes its own outbox at the
+ *       composition seam) or 'database' (the database family's
+ *       answer, `PdoOutboxStore` over the named connection the
+ *       'connection' knob spells -- the same-transaction write the
+ *       whole lane is named for: the outbox row rides the host's
+ *       own business transaction, and the relay hands the relayed
+ *       rows to the durable delivery arm as one exactly-once
+ *       unit).
+ *
+ *       The word is read through a closed vocabulary: a typo is a
+ *       named halt, never a silently defaulted store. The
+ *       vocabulary is deliberately one word wide -- the outbox's
+ *       same-transaction write is a database question, and any
+ *       future word arrives with the wiring that can read its own
+ *       knobs, never before.
+ *
+ *       Resolving the framework's `events.outbox.store` service
+ *       while this knob stays empty is the halt that names the way
+ *       out: spell the store word, or compose the transactional
+ *       arm by hand over the port
+ *       (`EventDispatcher::transactionalDelivery()`).
+ *
+ *   'connection'                (string, default '')
+ *       The database word's named connection: the name the
+ *       `database.connections` map carries, the default connection
+ *       the `database.default` knob spells when this knob stays
+ *       silent. A name the map does not carry is a named halt.
+ *
+ *       THE SAME-CONNECTION DEMAND: when the delivery family's
+ *       store word is also 'database', this knob and
+ *       `events.deferred.connection` must name the SAME effective
+ *       connection (both folding the default alike) -- the relay's
+ *       exactly-once handoff (the outbox rows read, the delivery
+ *       entries deferred, the relayed rows removed) is one unit
+ *       over one socket, and a mismatch is refused with both knobs
+ *       named rather than silently spanning two sockets.
+ *
+ *   'capacity'                  (int, default 1024)
+ *       The outbox's pending bound: the admission ceiling the
+ *       wired store enforces whole-batch (a same-transaction
+ *       append that would push past it is refused with the counts
+ *       spelled -- the backpressure the transactional arm owns).
+ *       At least one; an environment overlay may spell it as an
+ *       all-digit string (`APP_EVENTS__OUTBOX__CAPACITY=2048`) and
+ *       it folds to the integer it spells.
+ *
+ *   'prefix'                    (string, default 'zef_')
+ *       The database word's table namespace: the deployment's own
+ *       spelling the outbox table name starts with -- the same
+ *       one-namespace doctrine the delivery family's prefix
+ *       spells, so one schema holds the delivery tables and the
+ *       outbox table apart and the framework's tables stay
+ *       visibly the framework's. Judged by the store's own
+ *       identifier grammar at composition.
+ *
+ * The relay's own schedule (when the relay worker loop runs) stays
+ * deliberately OUT of this block: the host owns time and therefore
+ * owns the schedule -- the `WorkerRelayLoop` rides the same
+ * schedule port the drain loop rides, and the deployment's glue
+ * hands it from whatever its runtime means by idle.
  */
 
 return [
@@ -150,5 +219,11 @@ return [
         'username' => 'guest',
         'password' => 'guest',
         'virtual_host' => '/',
+    ],
+    'outbox' => [
+        'store' => '',
+        'connection' => '',
+        'capacity' => 1024,
+        'prefix' => 'zef_',
     ],
 ];
