@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
-  "as_of": "2026-11-29T07:03:12Z",
+  "as_of": "2026-12-01T01:53:11Z",
   "repository": "Zeflous/zeflous",
   "version_source": "none",
   "latest_release": null,
   "next_release": "v0.1.0",
-  "unreleased_count": 369,
+  "unreleased_count": 370,
   "versions": [
     {
       "version": "Unreleased",
@@ -5610,6 +5610,77 @@
                 "sha": "7c05793ed83e687375a0cf02fc15d5af3f9ba1c7",
                 "short_sha": "7c05793",
                 "subject": "docs(roadmap): the pins follow the amqp wire's second CI settle (#950)"
+              }
+            ]
+          },
+          {
+            "pr": 953,
+            "title": "feat(event): the amqp delivery store over the broker's own hold and the tx admission",
+            "author": "mbetixz",
+            "category": "Features",
+            "merged_at": "2026-12-01T01:53:11Z",
+            "url": "https://github.com/Zeflous/zeflous/pull/953",
+            "file": "CHANGELOG-unreleased.md",
+            "commits": [
+              {
+                "sha": "256d545705e8a69cd7b0410a1d304ea2dc7e706c",
+                "short_sha": "256d545",
+                "subject": "feat(event): the amqp delivery store over the broker's own hold and the tx admission"
+              },
+              {
+                "sha": "46dcd1dfa0eb7e18fc49c5a6061e5e29f7a268b4",
+                "short_sha": "46dcd1d",
+                "subject": "docs(roadmap): the amqp delivery store's record and the pins follow the content head (#953)"
+              },
+              {
+                "sha": "2984282295528794da3c4ae7af6d67df0c19eea3",
+                "short_sha": "2984282",
+                "subject": "fix(event): settle the first CI round's findings over the amqp delivery lane"
+              },
+              {
+                "sha": "82a93997bdff073d0199dedd7a7e690d210e7124",
+                "short_sha": "82a9399",
+                "subject": "fix(event): settle the second CI round's findings over the amqp delivery lane"
+              },
+              {
+                "sha": "9f04e1c274b9de656bc3d7b7a8efd16fa11ba384",
+                "short_sha": "9f04e1c",
+                "subject": "fix(event): settle the third CI round's findings over the amqp delivery lane"
+              },
+              {
+                "sha": "ed7a6803652aeea095bdf7fb165cf2fa8a7254a9",
+                "short_sha": "ed7a680",
+                "subject": "fix(event): settle the fourth CI round's finding over the amqp delivery lane"
+              },
+              {
+                "sha": "864122952a434429388ecf03641a91d1b2df6c89",
+                "short_sha": "8641229",
+                "subject": "fix(event): settle the wiring test's frame helper the formatters both keep"
+              },
+              {
+                "sha": "d33a583058de76ea757395a92a35b755b544db58",
+                "short_sha": "d33a583",
+                "subject": "fix(event): restore the boot-tree docblock the helper's insertion clipped"
+              },
+              {
+                "sha": "972e5317320c6b77fb14c6cf9e7f83154adb538b",
+                "short_sha": "972e531",
+                "subject": "fix(event): settle the wiring helper's rector posture the static call spelled"
+              },
+              {
+                "sha": "628ad2820900dea938e00c4d7b453dbc1f45d4b3",
+                "short_sha": "628ad28",
+                "subject": "fix(event): settle the mutation round's answer -- the walk-end arms, the wrap's zero code, the timeout anchor and the twin"
+              },
+              {
+                "sha": "6b90a503fac5804917393aa8c689e2ebcc1080b1",
+                "short_sha": "6b90a50",
+                "subject": "fix(event): settle the fifth CI round's finding over the amqp delivery lane"
+              },
+              {
+                "sha": "39a53de57266beec20ef6c60e5101775492db533",
+                "short_sha": "39a53de",
+                "subject": "docs(roadmap): the pins follow the fifth CI settle (#953)"
               }
             ]
           }
@@ -25921,6 +25992,77 @@
               "sha": "7c05793ed83e687375a0cf02fc15d5af3f9ba1c7",
               "short_sha": "7c05793",
               "subject": "docs(roadmap): the pins follow the amqp wire's second CI settle (#950)"
+            }
+          ]
+        },
+        {
+          "pr": 953,
+          "title": "feat(event): the amqp delivery store over the broker's own hold and the tx admission",
+          "author": "mbetixz",
+          "category": "Features",
+          "merged_at": "2026-12-01T01:53:11Z",
+          "url": "https://github.com/Zeflous/zeflous/pull/953",
+          "file": "CHANGELOG-unreleased.md",
+          "commits": [
+            {
+              "sha": "256d545705e8a69cd7b0410a1d304ea2dc7e706c",
+              "short_sha": "256d545",
+              "subject": "feat(event): the amqp delivery store over the broker's own hold and the tx admission"
+            },
+            {
+              "sha": "46dcd1dfa0eb7e18fc49c5a6061e5e29f7a268b4",
+              "short_sha": "46dcd1d",
+              "subject": "docs(roadmap): the amqp delivery store's record and the pins follow the content head (#953)"
+            },
+            {
+              "sha": "2984282295528794da3c4ae7af6d67df0c19eea3",
+              "short_sha": "2984282",
+              "subject": "fix(event): settle the first CI round's findings over the amqp delivery lane"
+            },
+            {
+              "sha": "82a93997bdff073d0199dedd7a7e690d210e7124",
+              "short_sha": "82a9399",
+              "subject": "fix(event): settle the second CI round's findings over the amqp delivery lane"
+            },
+            {
+              "sha": "9f04e1c274b9de656bc3d7b7a8efd16fa11ba384",
+              "short_sha": "9f04e1c",
+              "subject": "fix(event): settle the third CI round's findings over the amqp delivery lane"
+            },
+            {
+              "sha": "ed7a6803652aeea095bdf7fb165cf2fa8a7254a9",
+              "short_sha": "ed7a680",
+              "subject": "fix(event): settle the fourth CI round's finding over the amqp delivery lane"
+            },
+            {
+              "sha": "864122952a434429388ecf03641a91d1b2df6c89",
+              "short_sha": "8641229",
+              "subject": "fix(event): settle the wiring test's frame helper the formatters both keep"
+            },
+            {
+              "sha": "d33a583058de76ea757395a92a35b755b544db58",
+              "short_sha": "d33a583",
+              "subject": "fix(event): restore the boot-tree docblock the helper's insertion clipped"
+            },
+            {
+              "sha": "972e5317320c6b77fb14c6cf9e7f83154adb538b",
+              "short_sha": "972e531",
+              "subject": "fix(event): settle the wiring helper's rector posture the static call spelled"
+            },
+            {
+              "sha": "628ad2820900dea938e00c4d7b453dbc1f45d4b3",
+              "short_sha": "628ad28",
+              "subject": "fix(event): settle the mutation round's answer -- the walk-end arms, the wrap's zero code, the timeout anchor and the twin"
+            },
+            {
+              "sha": "6b90a503fac5804917393aa8c689e2ebcc1080b1",
+              "short_sha": "6b90a50",
+              "subject": "fix(event): settle the fifth CI round's finding over the amqp delivery lane"
+            },
+            {
+              "sha": "39a53de57266beec20ef6c60e5101775492db533",
+              "short_sha": "39a53de",
+              "subject": "docs(roadmap): the pins follow the fifth CI settle (#953)"
             }
           ]
         }
