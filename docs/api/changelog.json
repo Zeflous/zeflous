@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
-  "as_of": "2026-12-01T01:53:11Z",
+  "as_of": "2026-12-01T10:15:49Z",
   "repository": "Zeflous/zeflous",
   "version_source": "none",
   "latest_release": null,
   "next_release": "v0.1.0",
-  "unreleased_count": 370,
+  "unreleased_count": 371,
   "versions": [
     {
       "version": "Unreleased",
@@ -5681,6 +5681,37 @@
                 "sha": "39a53de57266beec20ef6c60e5101775492db533",
                 "short_sha": "39a53de",
                 "subject": "docs(roadmap): the pins follow the fifth CI settle (#953)"
+              }
+            ]
+          },
+          {
+            "pr": 956,
+            "title": "feat(event): the relay worker loop and the outbox wired default",
+            "author": "mbetixz",
+            "category": "Features",
+            "merged_at": "2026-12-01T10:15:49Z",
+            "url": "https://github.com/Zeflous/zeflous/pull/956",
+            "file": "CHANGELOG-unreleased.md",
+            "commits": [
+              {
+                "sha": "b6d407ecf4e9da4f03a17ba0d64170d540b07f21",
+                "short_sha": "b6d407e",
+                "subject": "feat(event): the relay worker loop and the outbox wired default"
+              },
+              {
+                "sha": "118fc017bbc940cfed1cbd1357f42c448acbc0db",
+                "short_sha": "118fc01",
+                "subject": "docs(roadmap): the relay worker loop's record and the outbox wired default's pins (#956)"
+              },
+              {
+                "sha": "f19edce9026505549e7fc3f73a30e00c8d00e086",
+                "short_sha": "f19edce",
+                "subject": "fix(event): settle the first CI round's findings over the relay worker loop lane"
+              },
+              {
+                "sha": "8517a5b0599487329903bde9cf6747b27ef4e278",
+                "short_sha": "8517a5b",
+                "subject": "docs(roadmap): the pins follow the first CI settle (#956)"
               }
             ]
           }
@@ -26063,6 +26094,37 @@
               "sha": "39a53de57266beec20ef6c60e5101775492db533",
               "short_sha": "39a53de",
               "subject": "docs(roadmap): the pins follow the fifth CI settle (#953)"
+            }
+          ]
+        },
+        {
+          "pr": 956,
+          "title": "feat(event): the relay worker loop and the outbox wired default",
+          "author": "mbetixz",
+          "category": "Features",
+          "merged_at": "2026-12-01T10:15:49Z",
+          "url": "https://github.com/Zeflous/zeflous/pull/956",
+          "file": "CHANGELOG-unreleased.md",
+          "commits": [
+            {
+              "sha": "b6d407ecf4e9da4f03a17ba0d64170d540b07f21",
+              "short_sha": "b6d407e",
+              "subject": "feat(event): the relay worker loop and the outbox wired default"
+            },
+            {
+              "sha": "118fc017bbc940cfed1cbd1357f42c448acbc0db",
+              "short_sha": "118fc01",
+              "subject": "docs(roadmap): the relay worker loop's record and the outbox wired default's pins (#956)"
+            },
+            {
+              "sha": "f19edce9026505549e7fc3f73a30e00c8d00e086",
+              "short_sha": "f19edce",
+              "subject": "fix(event): settle the first CI round's findings over the relay worker loop lane"
+            },
+            {
+              "sha": "8517a5b0599487329903bde9cf6747b27ef4e278",
+              "short_sha": "8517a5b",
+              "subject": "docs(roadmap): the pins follow the first CI settle (#956)"
             }
           ]
         }
