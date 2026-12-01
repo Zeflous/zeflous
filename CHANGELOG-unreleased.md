@@ -135,6 +135,7 @@ Index: [`CHANGELOG.md`](CHANGELOG.md) · API: [`docs/api/changelog.json`](docs/a
 - feat(event): the transactional outbox over the same-transaction write and the relay [#947](https://github.com/Zeflous/zeflous/pull/947) ([mbetixz](https://github.com/mbetixz))
 - feat(event): the amqp wire family -- the corridor, the grammar and the conversation [#950](https://github.com/Zeflous/zeflous/pull/950) ([mbetixz](https://github.com/mbetixz))
 - feat(event): the amqp delivery store over the broker's own hold and the tx admission [#953](https://github.com/Zeflous/zeflous/pull/953) ([mbetixz](https://github.com/mbetixz))
+- feat(event): the relay worker loop and the outbox wired default [#956](https://github.com/Zeflous/zeflous/pull/956) ([mbetixz](https://github.com/mbetixz))
 
 **Bug Fixes:**
 
