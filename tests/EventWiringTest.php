@@ -167,7 +167,7 @@ final class EventWiringTest extends TestCase
 
         $this->expectException(ConfigException::class);
         $this->expectExceptionMessageIsOrContains(
-            "The events configuration carries the unknown knob 'deffered' (known knobs: deferred, listen).",
+            "The events configuration carries the unknown knob 'deffered' (known knobs: deferred, listen, outbox).",
         );
 
         EventWiring::dispatcher($config, new Container());

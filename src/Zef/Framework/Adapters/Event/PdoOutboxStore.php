@@ -45,8 +45,6 @@ final readonly class PdoOutboxStore implements OutboxStore
 
     private PdoOutboxRelay $pdoOutboxRelay;
 
-    private PdoOutboxEntries $pdoOutboxEntries;
-
     /**
      * @param ConnectionInterface $connection the database family's own port -- one
      *                                        connection, one lifetime, shared with the delivery
@@ -76,18 +74,18 @@ final readonly class PdoOutboxStore implements OutboxStore
         $pdoPortBoundary = new PdoPortBoundary($connection, 'The outbox store refused: ');
         $pdoOutboxTables = new PdoOutboxTables($prefix);
         $pdoOutboxDialect = new PdoOutboxDialect($pdoPortBoundary->driver());
-        $this->pdoOutboxEntries = new PdoOutboxEntries($pdoPortBoundary, $pdoOutboxTables);
+        $pdoOutboxEntries = new PdoOutboxEntries($pdoPortBoundary, $pdoOutboxTables);
         $this->pdoOutboxAdmission = new PdoOutboxAdmission(
             $pdoPortBoundary,
             $pdoOutboxTables,
-            $this->pdoOutboxEntries,
+            $pdoOutboxEntries,
             $capacity,
         );
         $this->pdoOutboxRelay = new PdoOutboxRelay(
             $pdoPortBoundary,
             new PdoOutboxPending($pdoPortBoundary, $pdoOutboxTables),
             new PdoOutboxRecords(new PdoOutboxPayload()),
-            $this->pdoOutboxEntries,
+            $pdoOutboxEntries,
         );
         new PdoOutboxSchema(
             $pdoPortBoundary,

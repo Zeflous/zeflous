@@ -115,11 +115,6 @@
       <code><![CDATA[heartbeat]]></code>
     </PossiblyUnusedMethod>
   </file>
-  <file src="src/Zef/Framework/Adapters/Event/PdoOutboxStore.php">
-    <UnusedClass>
-      <code><![CDATA[PdoOutboxStore]]></code>
-    </UnusedClass>
-  </file>
   <file src="src/Zef/Framework/Adapters/Event/RedisDeliveryStore.php">
     <UnusedClass>
       <code><![CDATA[RedisDeliveryStore]]></code>
@@ -496,7 +491,6 @@
     <PossiblyUnusedMethod>
       <code><![CDATA[defer]]></code>
       <code><![CDATA[pendingCount]]></code>
-      <code><![CDATA[relay]]></code>
     </PossiblyUnusedMethod>
   </file>
   <file src="src/Zef/Framework/Event/WildcardSubscriptions.php">
