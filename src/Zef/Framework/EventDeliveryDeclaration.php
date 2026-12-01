@@ -77,24 +77,90 @@ final readonly class EventDeliveryDeclaration
      * The table prefix's default: the framework's own namespace,
      * the migrations family's own posture (`zef_migrations`) -- the
      * framework's tables visibly the framework's, so a host schema
-     * reads its own tables and the framework's apart.
+     * reads its own tables and the framework's apart. The AMQP
+     * word's queue namespace reads the SAME knob: one store
+     * namespace per deployment, whichever answer the word composes.
      */
     public const string DEFAULT_PREFIX = 'zef_';
 
     /**
+     * The AMQP word's broker hostname default: the loopback
+     * posture every broker installs answer at, declared here so
+     * the framework profile and the shipped file cannot disagree.
+     */
+    public const string DEFAULT_HOST = 'localhost';
+
+    /**
+     * The AMQP word's broker port default: the protocol's own
+     * registered port, declared here so the framework profile and
+     * the shipped file cannot disagree.
+     */
+    public const int DEFAULT_PORT = 5672;
+
+    /**
+     * The AMQP word's connect-and-read deadline default: three
+     * seconds, the same order of magnitude every client library
+     * ships, declared here so the framework profile and the
+     * shipped file cannot disagree.
+     */
+    public const float DEFAULT_TIMEOUT = 3.0;
+
+    /**
+     * The AMQP word's PLAIN credentials' default: the broker's own
+     * local-loopback posture (`guest`/`guest`, restricted to the
+     * loopback interface by the broker's own default policy), the
+     * deployment's own override surface for any real topology.
+     */
+    public const string DEFAULT_USERNAME = 'guest';
+
+    public const string DEFAULT_PASSWORD = 'guest';
+
+    /**
+     * The virtual host default: the root virtual host every broker
+     * installs carry.
+     */
+    public const string DEFAULT_VIRTUAL_HOST = '/';
+
+    /**
+     * The silent map's own spelling: every knob at its default --
+     * the one table the absent-block posture and the per-knob
+     * defaults share, so the two can never disagree.
+     */
+    private const array DEFAULTS = [
+        'store' => '',
+        'path' => '',
+        'capacity' => self::DEFAULT_CAPACITY,
+        'connection' => '',
+        'prefix' => self::DEFAULT_PREFIX,
+        'claim_timeout' => self::DEFAULT_CLAIM_TIMEOUT,
+        'host' => self::DEFAULT_HOST,
+        'port' => self::DEFAULT_PORT,
+        'timeout' => self::DEFAULT_TIMEOUT,
+        'username' => self::DEFAULT_USERNAME,
+        'password' => self::DEFAULT_PASSWORD,
+        'virtual_host' => self::DEFAULT_VIRTUAL_HOST,
+    ];
+
+    /**
      * @param string $store        the store word ('' declares no wired
      *                             default, 'file' the filesystem answer, 'database' the
-     *                             database family's answer)
+     *                             database family's answer, 'amqp' the RabbitMQ answer)
      * @param string $path         the explicitly declared directory ('' the
      *                             derive posture over the `queue` lane -- the file word's
      *                             own address)
      * @param int    $capacity     the store's pending bound (>= 1)
      * @param string $connection   the database word's named connection ('' the
      *                             default connection the `database.default` knob spells)
-     * @param string $prefix       the database word's table namespace ('' the
+     * @param string $prefix       the database and amqp words' namespace ('' the
      *                             framework's own default prefix)
      * @param int    $claimTimeout the database word's visibility timeout in
      *                             seconds (>= 1)
+     * @param string $host         the amqp word's broker hostname
+     * @param int    $port         the amqp word's broker port
+     * @param float  $timeout      the amqp word's connect-and-read deadline
+     * @param string $username     the amqp word's PLAIN credentials' username half
+     * @param string $password     the amqp word's PLAIN credentials' password half
+     * @param string $virtualHost  the amqp word's virtual host
      */
     public function __construct(
         public string $store,
@@ -103,6 +169,12 @@ final readonly class EventDeliveryDeclaration
         public string $connection,
         public string $prefix,
         public int $claimTimeout,
+        public string $host,
+        public int $port,
+        public float $timeout,
+        public string $username,
+        public string $password,
+        public string $virtualHost,
     ) {
     }
 
@@ -150,7 +222,7 @@ final readonly class EventDeliveryDeclaration
     private static function fromMap(mixed $deferred): self
     {
         if ($deferred === null) {
-            return new self('', '', self::DEFAULT_CAPACITY, '', self::DEFAULT_PREFIX, self::DEFAULT_CLAIM_TIMEOUT);
+            return self::fromKnobs(self::DEFAULTS);
         }
 
         if (!\is_array($deferred)) {
@@ -161,65 +233,31 @@ final readonly class EventDeliveryDeclaration
 
         EventDeliveryKnobs::rejectUnknown($deferred);
 
+        return self::fromKnobs($deferred + self::DEFAULTS);
+    }
+
+    /**
+     * Reads the declaration from a knob map whose every key the
+     * census has already judged -- the one construction site, the
+     * silent posture and the declared map both riding it.
+     *
+     * @param array<array-key, mixed> $deferred the family's own knob map, every knob present
+     */
+    private static function fromKnobs(array $deferred): self
+    {
         return new self(
-            EventDeliveryStores::read($deferred['store'] ?? ''),
-            self::readPath($deferred['path'] ?? ''),
-            EventDeliveryCapacity::read($deferred['capacity'] ?? self::DEFAULT_CAPACITY),
-            self::readConnection($deferred['connection'] ?? ''),
-            self::readPrefix($deferred['prefix'] ?? self::DEFAULT_PREFIX),
-            EventDeliveryClaimTimeout::read($deferred['claim_timeout'] ?? self::DEFAULT_CLAIM_TIMEOUT),
+            EventDeliveryStores::read($deferred['store']),
+            EventDeliverySpellings::read($deferred['path'], 'path'),
+            EventDeliveryCapacity::read($deferred['capacity']),
+            EventDeliverySpellings::read($deferred['connection'], 'connection'),
+            EventDeliverySpellings::read($deferred['prefix'], 'prefix'),
+            EventDeliveryClaimTimeout::read($deferred['claim_timeout']),
+            EventDeliverySpellings::read($deferred['host'], 'host'),
+            EventDeliveryPort::read($deferred['port']),
+            EventDeliveryTimeout::read($deferred['timeout']),
+            EventDeliverySpellings::read($deferred['username'], 'username'),
+            EventDeliverySpellings::read($deferred['password'], 'password'),
+            EventDeliverySpellings::read($deferred['virtual_host'], 'virtual_host'),
         );
-    }
-
-    /**
-     * The path knob's own strict reading: any address string is
-     * the deployment's own word (the empty string the derive
-     * posture), and every other type halts with the knob named.
-     *
-     * @throws ConfigException when the value is not a string
-     */
-    private static function readPath(mixed $path): string
-    {
-        if (!\is_string($path)) {
-            throw new ConfigException('events.deferred.path must be a string.');
-        }
-
-        return $path;
-    }
-
-    /**
-     * The connection knob's own strict reading: any name string is
-     * the deployment's own word (the empty string the default
-     * connection posture), and every other type halts with the knob
-     * named -- the migration runner's per-purpose name doctrine
-     * ({@see DatabaseDeclaration}), reached from the database word
-     * alone.
-     *
-     * @throws ConfigException when the value is not a string
-     */
-    private static function readConnection(mixed $connection): string
-    {
-        if (!\is_string($connection)) {
-            throw new ConfigException('events.deferred.connection must be a string.');
-        }
-
-        return $connection;
-    }
-
-    /**
-     * The prefix knob's own strict reading: any namespace string is
-     * the deployment's own word (the grammar the store's own table
-     * vocabulary judges), and every other type halts with the knob
-     * named.
-     *
-     * @throws ConfigException when the value is not a string
-     */
-    private static function readPrefix(mixed $prefix): string
-    {
-        if (!\is_string($prefix)) {
-            throw new ConfigException('events.deferred.prefix must be a string.');
-        }
-
-        return $prefix;
     }
 }

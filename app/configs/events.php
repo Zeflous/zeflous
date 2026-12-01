@@ -18,18 +18,23 @@ declare(strict_types=1);
  *       'file' (the filesystem answer, `FileDeliveryStore` over
  *       the storage layout's `queue` lane -- the at-least-once
  *       local store whose dead-letter lane an operator reads, whose
- *       admission bound is the capacity knob below) or 'database'
+ *       admission bound is the capacity knob below), 'database'
  *       (the database family's answer, `PdoDeliveryStore` over the
  *       named connection the 'connection' knob spells -- the
  *       cross-process answer the transactional/outbox lane's own
  *       slice wires, its claim columns the exclusivity a fleet of
- *       drainers needs).
+ *       drainers needs) or 'amqp' (the RabbitMQ answer,
+ *       `AmqpDeliveryStore` over the broker address the 'host',
+ *       'port' and 'timeout' knobs spell -- the AMQP 0-9-1 wire
+ *       family's own corridor, grammar and conversation, the
+ *       broker's unacked hold the exclusivity, its transaction
+ *       the all-or-nothing admission, its queues the books).
  *
  *       The word is read through a closed vocabulary: a typo is a
- *       named halt, never a silently defaulted store. The Redis
- *       answer and the bus transports the roadmap names after it
- *       are their own named futures -- the word arrives with the
- *       wiring that can read its own knobs, never before.
+ *       named halt, never a silently defaulted store. The Kafka
+ *       answer the roadmap names after it is its own named future
+ *       -- the word arrives with the wiring that can read its own
+ *       knobs, never before.
  *
  *       Resolving the framework's `events.deferred.store` service
  *       while this knob stays empty is the halt that names the way
@@ -80,7 +85,47 @@ declare(strict_types=1);
  *       crashed drainer's claims survive before the next drainer
  *       hands the claimed entries on. At least one; an environment
  *       overlay may spell it as an all-digit string and it folds to
- *       the integer it spells.
+ *       the integer it spells. The amqp word reads no claim
+ *       timeout: the broker's own session boundary -- the requeue
+ *       every held delivery the wire's end spells -- IS the
+ *       visibility timeout there, and no knob spells what the
+ *       broker owns.
+ *
+ *   'host'                      (string, default 'localhost')
+ *       The amqp word's broker hostname -- the loopback posture
+ *       every broker installs answer at, the deployment's own
+ *       override surface for any real topology.
+ *
+ *   'port'                      (int, default 5672)
+ *       The amqp word's broker port -- the protocol's own
+ *       registered port. The corridor (1..65535) is the broker
+ *       address's own to judge at the composition; an environment
+ *       overlay may spell the knob as an all-digit string and it
+ *       folds to the integer it spells.
+ *
+ *   'timeout'                   (float, default 3.0)
+ *       The amqp word's connect-and-read deadline, the seconds the
+ *       conversation waits on the broker. Strictly above zero,
+ *       judged by the broker address's own construction; an
+ *       environment overlay may spell it as a decimal string
+ *       (`APP_EVENTS__DEFERRED__TIMEOUT=2.5`) and it folds to the
+ *       float it spells.
+ *
+ *   'username'                  (string, default 'guest')
+ *       The amqp word's PLAIN credentials' username half -- the
+ *       broker's own local-loopback posture, the deployment's own
+ *       override surface for any real topology.
+ *
+ *   'password'                  (string, default 'guest')
+ *       The amqp word's PLAIN credentials' password half -- the
+ *       credentials' own posture: a configuration-surface secret
+ *       the deployment overrides through the environment overlay
+ *       (`APP_EVENTS__DEFERRED__PASSWORD`), the same override
+ *       surface the database family's credentials carry.
+ *
+ *   'virtual_host'              (string, default '/')
+ *       The amqp word's virtual host -- the root virtual host
+ *       every broker installs carry.
  *
  * The retry policy, the quarantine threshold and the listener
  * resolution stay deliberately OUT of this block: they are the
@@ -99,5 +144,11 @@ return [
         'connection' => '',
         'prefix' => 'zef_',
         'claim_timeout' => 60,
+        'host' => 'localhost',
+        'port' => 5672,
+        'timeout' => 3.0,
+        'username' => 'guest',
+        'password' => 'guest',
+        'virtual_host' => '/',
     ],
 ];

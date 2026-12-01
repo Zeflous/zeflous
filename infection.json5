@@ -963,7 +963,22 @@
                 "Zef\\Framework\\Adapters\\Amqp\\AmqpWireReader::__construct",
                 "Zef\\Framework\\Adapters\\Amqp\\AmqpWireReader::next",
                 "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::shortstr",
-                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::longstr"
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpWireWriter::longstr",
+                // The AMQP delivery store's content carriage: the same
+                // '8bit' byte-semantics class the wire family's corridor
+                // spells above, carried onto the store's own folds -- the
+                // body's length arithmetic in the reading half and the
+                // record's segmentation in the writing half both count and
+                // cut opaque record bytes, so the strlen/substr rewrites
+                // answer the same counts and cut the same slices for every
+                // possible input (verified by running the whole scoped
+                // battery under the manually applied mutations -- 51 tests
+                // pass, the 260-kilobyte segmentation pin included).
+                // These ignores are scoped to the carriage's own methods,
+                // one per fold the byte corridor spells.
+                "Zef\\Framework\\Adapters\\Event\\AmqpDeliveryContent::body",
+                "Zef\\Framework\\Adapters\\Event\\AmqpDeliveryPublish::carry",
+                "Zef\\Framework\\Adapters\\Event\\AmqpDeliveryPublish::segments"
             ],
             "ignoreSourceCodeByRegex": [
                 "\\$method = mb_strtoupper\\(\\$request->getMethod\\(\\)\\);",
@@ -1425,6 +1440,20 @@
             ]
         },
         "DecrementInteger": {
+            // The AMQP socket's construction-initialisation twin (the
+            // Redis answer's own RespSocket:44 carries the same shape,
+            // unchanged and green since the Redis slice -- the wire
+            // family's own KDD-AW7 analysis spelled the equivalence):
+            // the engine or the armed double always writes the by-ref
+            // diagnostics before any refusal the constructor spells can
+            // read them, and no successful-connection path ever reads
+            // them at all, so the decremented initial is
+            // value-equivalent through every verdict the corridor can
+            // answer. The store battery's own coverage mapping is what
+            // first exposed the twin on CI -- the ignore the AW7
+            // analysis always justified, now carried into the book the
+            // way the Redis twin's own round never needed to. Scoped to
+            // that single constructor.
             // The replay window's default literal: the knob's only
             // observable face is the TTL the round-up hands the store, and
             // the round-up of 299 999 ms lands on the same 300 seconds the
@@ -1435,6 +1464,21 @@
             // default-ctor TTL test kills it. Scoped to that single
             // method.
             "ignore": [
+                // The AMQP socket's construction-initialisation twin (the
+                // Redis answer's own RespSocket:44 carries the same shape,
+                // unchanged and green since the Redis slice -- the wire
+                // family's own KDD-AW7 analysis spelled the equivalence):
+                // the engine or the armed double always writes the by-ref
+                // diagnostics before any refusal the constructor spells can
+                // read them, and no successful-connection path ever reads
+                // them at all, so the decremented initial is
+                // value-equivalent through every verdict the corridor can
+                // answer. The store battery's own coverage mapping is what
+                // first exposed the twin on CI -- the ignore the AW7
+                // analysis always justified, now carried into the book the
+                // way the Redis twin's own round never needed to. Scoped to
+                // that single constructor.
+                "Zef\\Framework\\Adapters\\Amqp\\AmqpSocket::__construct",
                 "Zef\\Framework\\Http\\ApcuReplayProtector::__construct",
                 // The Redis twin's own default window literal carries the
                 // same argument the APCu twin's entry above spells: the

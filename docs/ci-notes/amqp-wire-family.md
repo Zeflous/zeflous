@@ -189,13 +189,14 @@ out. The deepest survivors stand at 19.15 and below.
   refusal guard inverted, the outer floor fold, the muted channel
   call) -- all ten killed by the family's existing battery, no new
   test needed.
-- **The store slice** (the RabbitMQ answer's second half): the
-  `DeferredDeliveryStore` verbs over this wire -- the queue
-  declare, the publish over the content carriage, the get-hold-ack
-  claim walk, the tx select/commit all-or-nothing admission --
-  composed over the corridor, the grammar and the conversation
-  this slice owns. `AmqpDelivery` is the record that slice reads;
-  the wired default (`amqp` store word, address knobs) follows the
-  same census discipline the PDO and Redis answers carried.
+- **The store slice** (the RabbitMQ answer's second half) has
+  LANDED: the `DeferredDeliveryStore` verbs over this wire -- the
+  queue declare, the publish over the content carriage, the
+  get-hold-ack claim walk, the tx select/commit all-or-nothing
+  admission -- composed over the corridor, the grammar and the
+  conversation this slice owns, with the wired default (`amqp`
+  store word, address knobs) landed in the same pull request.
+  `AmqpDelivery` is the record that slice reads; KDD-AS1..AS14 in
+  `docs/ci-notes/amqp-delivery-store.md`.
 - **The Kafka answer** remains DR8's third named follow-up, over
   whatever wire vocabulary that protocol demands.

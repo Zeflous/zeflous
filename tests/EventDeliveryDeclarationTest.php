@@ -12,7 +12,10 @@ use Zef\Framework\EventDeliveryCapacity;
 use Zef\Framework\EventDeliveryClaimTimeout;
 use Zef\Framework\EventDeliveryDeclaration;
 use Zef\Framework\EventDeliveryKnobs;
+use Zef\Framework\EventDeliveryPort;
+use Zef\Framework\EventDeliverySpellings;
 use Zef\Framework\EventDeliveryStores;
+use Zef\Framework\EventDeliveryTimeout;
 use Zef\Framework\EventFamilies;
 use Zef\Framework\FrameworkDefaults;
 
@@ -42,7 +45,10 @@ use Zef\Framework\FrameworkDefaults;
 #[CoversClass(EventDeliveryCapacity::class)]
 #[CoversClass(EventDeliveryClaimTimeout::class)]
 #[CoversClass(EventDeliveryKnobs::class)]
+#[CoversClass(EventDeliveryPort::class)]
+#[CoversClass(EventDeliverySpellings::class)]
 #[CoversClass(EventDeliveryStores::class)]
+#[CoversClass(EventDeliveryTimeout::class)]
 #[CoversClass(EventFamilies::class)]
 #[CoversClass(FrameworkDefaults::class)]
 final class EventDeliveryDeclarationTest extends TestCase
@@ -174,7 +180,9 @@ final class EventDeliveryDeclarationTest extends TestCase
         } catch (ConfigException $configException) {
             self::assertSame(
                 "The events.deferred configuration carries the unknown knob 'capcity'"
-                . ' (known knobs: store, path, capacity, connection, prefix, claim_timeout).',
+                . ' (known knobs: store, path, capacity, connection, prefix,'
+                . ' claim_timeout, host, port, timeout, username, password,'
+                . ' virtual_host).',
                 $configException->getMessage(),
             );
         }
@@ -195,7 +203,9 @@ final class EventDeliveryDeclarationTest extends TestCase
         } catch (ConfigException $configException) {
             self::assertSame(
                 "The events.deferred configuration carries the unknown knob 'capcity'"
-                . ' (known knobs: store, path, capacity, connection, prefix, claim_timeout).',
+                . ' (known knobs: store, path, capacity, connection, prefix,'
+                . ' claim_timeout, host, port, timeout, username, password,'
+                . ' virtual_host).',
                 $configException->getMessage(),
             );
         }
@@ -220,13 +230,13 @@ final class EventDeliveryDeclarationTest extends TestCase
     {
         try {
             EventDeliveryDeclaration::fromConfig(new Config([
-                'events' => ['deferred' => ['store' => 'redis']],
+                'events' => ['deferred' => ['store' => 'kafk']],
             ]));
             self::fail('A store word outside the closed vocabulary must refuse.');
         } catch (ConfigException $configException) {
             self::assertSame(
-                "The events.deferred.store word 'redis' is not one the wiring knows"
-                . ' (known words: file, database).',
+                "The events.deferred.store word 'kafk' is not one the wiring knows"
+                . ' (known words: file, database, amqp).',
                 $configException->getMessage(),
             );
         }
@@ -406,6 +416,169 @@ final class EventDeliveryDeclarationTest extends TestCase
                 'The events.deferred.claim_timeout knob must be at least one'
                 . ' second, got 0 -- a visibility timeout of zero would hand a'
                 . " live drainer's claims to the next drainer mid-drain.",
+                $configException->getMessage(),
+            );
+        }
+    }
+
+    public function testTheAmqpWordIsReadWithItsOwnKnobsVerbatim(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => [
+                'deferred' => [
+                    'store' => 'amqp',
+                    'host' => 'mq.internal',
+                    'port' => 5673,
+                    'timeout' => 1.5,
+                    'username' => 'app',
+                    'password' => 'secret',
+                    'virtual_host' => '/prod',
+                ],
+            ],
+        ]));
+
+        self::assertSame('amqp', $declaration->store);
+        self::assertSame('mq.internal', $declaration->host);
+        self::assertSame(5673, $declaration->port);
+        self::assertSame(1.5, $declaration->timeout);
+        self::assertSame('app', $declaration->username);
+        self::assertSame('secret', $declaration->password);
+        self::assertSame('/prod', $declaration->virtualHost);
+        self::assertTrue($declaration->wantsWiredStore(), 'the amqp word asks for the wired default');
+    }
+
+    public function testTheEnvironmentsSpellingFoldsToTheAmqpWord(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => ['deferred' => ['store' => 'AMQP']],
+        ]));
+
+        self::assertSame('amqp', $declaration->store);
+    }
+
+    public function testTheSilentAmqpKnobsAnswerTheBrokerLoopbackDefaults(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => ['deferred' => ['store' => 'amqp']],
+        ]));
+
+        self::assertSame('localhost', $declaration->host);
+        self::assertSame(5672, $declaration->port);
+        self::assertSame(3.0, $declaration->timeout);
+        self::assertSame('guest', $declaration->username);
+        self::assertSame('guest', $declaration->password);
+        self::assertSame('/', $declaration->virtualHost);
+    }
+
+    public function testTheAmqpWordReadsTheSharedPrefixKnob(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => ['deferred' => ['store' => 'amqp', 'prefix' => 'app_']],
+        ]));
+
+        self::assertSame('app_', $declaration->prefix);
+    }
+
+    public function testThePortFoldsTheEnvironmentOverlaysAllDigitString(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => ['deferred' => ['port' => '05672']],
+        ]));
+
+        self::assertSame(5672, $declaration->port);
+    }
+
+    public function testAWrongTypedPortRefuses(): void
+    {
+        try {
+            EventDeliveryDeclaration::fromConfig(new Config([
+                'events' => ['deferred' => ['port' => '5672 ']],
+            ]));
+            self::fail('A spaced port spelling must refuse.');
+        } catch (ConfigException $configException) {
+            self::assertSame(
+                'The events.deferred.port knob must be an integer or an'
+                . ' all-digit string, string given.',
+                $configException->getMessage(),
+            );
+        }
+    }
+
+    public function testTheTimeoutFoldsTheEnvironmentOverlaysDecimalString(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => ['deferred' => ['timeout' => '2.5']],
+        ]));
+
+        self::assertSame(2.5, $declaration->timeout);
+    }
+
+    public function testTheTimeoutReadsItsNativeInteger(): void
+    {
+        $declaration = EventDeliveryDeclaration::fromConfig(new Config([
+            'events' => ['deferred' => ['timeout' => 2]],
+        ]));
+
+        self::assertSame(2.0, $declaration->timeout);
+    }
+
+    public function testATrailingNewlineTimeoutSpellingRefuses(): void
+    {
+        try {
+            EventDeliveryDeclaration::fromConfig(new Config([
+                'events' => ['deferred' => ['timeout' => "2.5\n"]],
+            ]));
+            self::fail('A trailing-newline timeout spelling must refuse -- the anchor the grammar carries.');
+        } catch (ConfigException $configException) {
+            self::assertSame(
+                'The events.deferred.timeout knob must be a number or a'
+                . ' decimal-spelled string, string given.',
+                $configException->getMessage(),
+            );
+        }
+    }
+
+    public function testAWrongTypedTimeoutRefuses(): void
+    {
+        try {
+            EventDeliveryDeclaration::fromConfig(new Config([
+                'events' => ['deferred' => ['timeout' => '2e3']],
+            ]));
+            self::fail('An exponent-spelled timeout must refuse.');
+        } catch (ConfigException $configException) {
+            self::assertSame(
+                'The events.deferred.timeout knob must be a number or a'
+                . ' decimal-spelled string, string given.',
+                $configException->getMessage(),
+            );
+        }
+    }
+
+    public function testAWrongTypedAmqpSpellingRefuses(): void
+    {
+        try {
+            EventDeliveryDeclaration::fromConfig(new Config([
+                'events' => ['deferred' => ['host' => 1]],
+            ]));
+            self::fail('A wrong-typed host must refuse.');
+        } catch (ConfigException $configException) {
+            self::assertSame(
+                'events.deferred.host must be a string.',
+                $configException->getMessage(),
+            );
+        }
+    }
+
+    public function testAWrongTypedVirtualHostRefuses(): void
+    {
+        try {
+            EventDeliveryDeclaration::fromConfig(new Config([
+                'events' => ['deferred' => ['virtual_host' => true]],
+            ]));
+            self::fail('A wrong-typed virtual host must refuse.');
+        } catch (ConfigException $configException) {
+            self::assertSame(
+                'events.deferred.virtual_host must be a string.',
                 $configException->getMessage(),
             );
         }
