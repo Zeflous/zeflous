@@ -129,6 +129,27 @@ final class EventOutboxDeclarationTest extends TestCase
         }
     }
 
+    public function testAnUnknownKnobAfterAKnownOneStillRefuses(): void
+    {
+        try {
+            EventOutboxDeclaration::fromConfig(new Config([
+                'events' => [
+                    'outbox' => [
+                        'store' => 'database',
+                        'conection' => 'events',
+                    ],
+                ],
+            ]));
+            self::fail('An unknown knob behind a known one must still refuse -- the census walks the whole map.');
+        } catch (ConfigException $configException) {
+            self::assertSame(
+                "The events.outbox configuration carries the unknown knob 'conection'"
+                . ' (known knobs: store, connection, capacity, prefix).',
+                $configException->getMessage(),
+            );
+        }
+    }
+
     public function testAnUnknownKnobRefusesWithTheKnownListSpelled(): void
     {
         try {

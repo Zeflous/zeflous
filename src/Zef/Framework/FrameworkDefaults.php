@@ -414,28 +414,7 @@ final readonly class FrameworkDefaults
             'modules' => [],
             'namespaces' => ['scopes' => [], 'max_cross_scope_refs' => 0],
             'parameters' => [],
-            'events' => [
-                'deferred' => [
-                    'store' => '',
-                    'path' => '',
-                    'capacity' => EventDeliveryDeclaration::DEFAULT_CAPACITY,
-                    'connection' => '',
-                    'prefix' => EventDeliveryDeclaration::DEFAULT_PREFIX,
-                    'claim_timeout' => EventDeliveryDeclaration::DEFAULT_CLAIM_TIMEOUT,
-                    'host' => EventDeliveryDeclaration::DEFAULT_HOST,
-                    'port' => EventDeliveryDeclaration::DEFAULT_PORT,
-                    'timeout' => EventDeliveryDeclaration::DEFAULT_TIMEOUT,
-                    'username' => EventDeliveryDeclaration::DEFAULT_USERNAME,
-                    'password' => EventDeliveryDeclaration::DEFAULT_PASSWORD,
-                    'virtual_host' => EventDeliveryDeclaration::DEFAULT_VIRTUAL_HOST,
-                ],
-                'outbox' => [
-                    'store' => '',
-                    'connection' => '',
-                    'capacity' => EventOutboxDeclaration::DEFAULT_CAPACITY,
-                    'prefix' => EventOutboxDeclaration::DEFAULT_PREFIX,
-                ],
-            ],
+            'events' => self::eventsFamily(),
             'uploads' => [
                 'path' => '',
                 'max_bytes' => UploadsDeclaration::DEFAULT_MAX_BYTES,
@@ -465,6 +444,46 @@ final readonly class FrameworkDefaults
             ],
             'container' => [
                 'mode' => 'auto',
+            ],
+        ];
+    }
+
+    /**
+     * The events family's own configuration defaults, split out of
+     * {@see profile()} the way the database family's registrations
+     * were (the 150-line rule's split by question: one family, one
+     * fold, the composition seam unchanged -- the same map arrives in
+     * two spellings): the `deferred` family's twelve knobs (the
+     * durable delivery store's declaration surface, every default the
+     * declaration's own constants spell) and the `outbox` family's
+     * four (the transactional arm's wired default, KDD-RW5's
+     * census-moment fold). The shipped configuration file carries the
+     * same map, and the drift pin holds the two to one spelling.
+     *
+     * @return array<non-empty-string, array<non-empty-string, mixed>>
+     */
+    private static function eventsFamily(): array
+    {
+        return [
+            'deferred' => [
+                'store' => '',
+                'path' => '',
+                'capacity' => EventDeliveryDeclaration::DEFAULT_CAPACITY,
+                'connection' => '',
+                'prefix' => EventDeliveryDeclaration::DEFAULT_PREFIX,
+                'claim_timeout' => EventDeliveryDeclaration::DEFAULT_CLAIM_TIMEOUT,
+                'host' => EventDeliveryDeclaration::DEFAULT_HOST,
+                'port' => EventDeliveryDeclaration::DEFAULT_PORT,
+                'timeout' => EventDeliveryDeclaration::DEFAULT_TIMEOUT,
+                'username' => EventDeliveryDeclaration::DEFAULT_USERNAME,
+                'password' => EventDeliveryDeclaration::DEFAULT_PASSWORD,
+                'virtual_host' => EventDeliveryDeclaration::DEFAULT_VIRTUAL_HOST,
+            ],
+            'outbox' => [
+                'store' => '',
+                'connection' => '',
+                'capacity' => EventOutboxDeclaration::DEFAULT_CAPACITY,
+                'prefix' => EventOutboxDeclaration::DEFAULT_PREFIX,
             ],
         ];
     }

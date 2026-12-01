@@ -1,6 +1,6 @@
 # Event relay worker loop + the outbox's wired default — KDD
 
-KDD-RW1..RW13 for `src/Zef/Framework/Adapters/Event/` +
+KDD-RW1..RW14 for `src/Zef/Framework/Adapters/Event/` +
 `src/Zef/Framework/` — the transactional/outbox lane's own worker
 half, KDD-TO9's two named follow-ups landed as one slice ("the
 outbox's own wired default" and "the relay worker loop", the ledger
@@ -12,7 +12,7 @@ loop's deployments first ask for (DU10's census-moment doctrine,
 carried verbatim). `feat/event-relay-worker-loop`.
 
 **Verified locally before the PR:** `ci:static`'s lanes EXIT-0
-(8480 tests / 20583 assertions; smoke 20000 iterations at 2760
+(8482 tests / 20587 assertions after the settle; smoke 20000 iterations at 2760
 bytes; audit 0 advisories; zero-deps gate green; workflow
 concurrency 23) · psalm EXIT-0 with the baseline net SHRUNKEN by
 two entries (the `PdoOutboxStore` UnusedClass entry retiring as the
@@ -184,7 +184,7 @@ round recorded.
 
 ## KDD-RW11 — The battery
 
-Three files, 39 tests / 95 assertions, every refusal message pinned
+Three files, 40 tests / 96 assertions (the CI settle's census pin below joining), every refusal message pinned
 whole and every boundary pinned at its own seam: the loop's ten
 discipline pins (one pass per handed moment ending with the
 schedule; the limit flowing into every pass; the handed moment
@@ -242,3 +242,58 @@ group, watched to green.
   closing bullet carried to the relay side verbatim: the host owns
   time and therefore owns the schedule -- the loop rides the port,
   and a knob without a reader is a dead key.
+
+## KDD-RW14 — The CI settle: the round's four findings, each answered at its own seam
+
+The first CI round's findings -- the SonarCloud new-code gate and
+the Infection escapes -- each settled at the cause, never silenced:
+
+- **The profile's own 150-line ceiling (SonarCloud php:S138, MAJOR)**
+  -- the outbox family's four default knobs pushed
+  `FrameworkDefaults::profile()` to 151 lines, and the fold the
+  ceiling forced is the database family's own split doctrine
+  replayed: `eventsFamily()` owns the events family's whole
+  configuration map (the deferred twelve knobs and the outbox
+  four), the composition seam unchanged (`'events' =>
+  self::eventsFamily()`), the same map in two spellings, profile()
+  back under the ceiling. The drift pin still holds the two
+  spellings to one.
+- **The census walk's whole-map discipline (Infection Continue_ →
+  Break_ on `EventOutboxKnobs`)** -- the escaped mutant stopped the
+  census after the FIRST known knob, silently waving through every
+  unknown knob behind it. The kill pin is the deferred family's own
+  twin verbatim: an unknown knob AFTER a known one still refuses
+  ("the census walks the whole map") -- a map whose first key is
+  the live `store` word and whose second is the typo'd `conection`.
+- **The vocabulary fold's byte semantics (Infection MBString on
+  `EventOutboxStores::read`)** -- the `mb_strtolower` →
+  `strtolower` mutant is provably equivalent over the closed
+  vocabulary (neither word -- '' nor 'database' -- contains the one
+  ASCII letter the Unicode case map can reach from non-ASCII, the
+  Kelvin sign's landing on `k`), so the kill a pin cannot spell and
+  the method-scoped ignore entry carries: the `EventDeliveryStores
+  ::read` entry's own justification carried word-for-word beside
+  the new entry, the refusal printing the original value so even
+  the message rides no fold-divergence.
+- **The dead-lane walk's early empty (Infection Break_ → Continue_
+  on `AmqpDeliveryDeadLane`, #953's own code surfacing on this
+  round)** -- the mutant was equivalent over the only shape the
+  battery pinned (the empty arriving on the bound's last
+  iteration); the divergence window it hides is real broker
+  behaviour (KDD-AS8's cross-drainer posture: the declare's count
+  can exceed what a later get answers, a held message invisible to
+  get), and the pin that kills it scripts exactly that window --
+  the declare answers three, the FIRST get answers empty, and the
+  walk must END there: one get, the carriage, the commit, no acks
+  for a walk that held nothing. A walk that ignored the empty and
+  asked again reads the commit's own channel-1 answer while channel
+  2 was awaited -- the wire family's own refusal, the kill's second
+  observable.
+
+The settle's local verification: the full suite 8482 tests / 20587
+assertions, both escaped mutants verified killed under their
+manually applied mutations (the census pin failing at its fail()
+assertion, the dead-lane pin erroring at the awaiter's channel
+refusal), stan 0, psalm 0, fixer 0, rector settled, phpcs EXIT-0
+over the changed files, archeology 0 error-level findings, the
+roadmap gate green.

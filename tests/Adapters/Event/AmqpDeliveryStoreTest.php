@@ -635,6 +635,44 @@ final class AmqpDeliveryStoreTest extends TestCase
         self::assertSame('basic.ack', $frames[7]->method()->spelling(), 'the walk finished the held original it read');
     }
 
+    /**
+     * The dead-lane walk's own divergence window: the declare's count
+     * is the queue's answer at declare time, and a held message is
+     * invisible to a later get (KDD-AS8's cross-drainer posture) -- so
+     * the get can answer empty BEFORE the bound is exhausted, and the
+     * walk must END there, never spin the bound out asking a queue that
+     * already answered empty. The frame count is the walk's own
+     * observable this pin holds: one get, then the carriage and the
+     * commit -- a walk that held nothing acks nothing. A walk that
+     * ignored the empty and asked again would read the commit's own
+     * channel-1 answer while channel 2 was awaited -- the wire family's
+     * own refusal, the second observable the pin rides.
+     */
+    public function testTheDeadLaneWalkEndsAtTheFirstEmptyBeforeTheBound(): void
+    {
+        $this->readsConstructionAnswers();
+        $envelope = $this->envelope(100);
+        $this->reads(
+            $this->declareOk('zef_:dead:' . $envelope->entryId()->spelling(), 3),
+            $this->getEmpty(),
+            $this->commitOk(),
+        );
+        $amqpDeliveryStore = $this->store();
+        AmqpSocketDoubleState::$writtenChunks = [];
+
+        $amqpDeliveryStore->deadLetter($envelope, 'RuntimeException', 'the story', 900);
+
+        $frames = $this->writtenFrames();
+        self::assertCount(
+            6,
+            $frames,
+            'declare, the ONE get the empty answered, the story carriage, the commit'
+            . ' -- no ack for a walk that held nothing',
+        );
+        self::assertSame('basic.get', $frames[1]->method()->spelling(), 'the walk asked the queue once');
+        self::assertSame('tx.commit', $frames[5]->method()->spelling(), 'the carriage landed inside the transaction');
+    }
+
     public function testPendingCountSpellsTheDeclare(): void
     {
         $this->readsConstructionAnswers();
